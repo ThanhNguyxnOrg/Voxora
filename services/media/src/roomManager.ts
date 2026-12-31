@@ -129,6 +129,10 @@ export class RoomManager {
     return this.rooms.get(roomId);
   }
 
+  getRooms(): readonly Room[] {
+    return [...this.rooms.values()];
+  }
+
   addParticipant(roomId: string, participant: RoomParticipant): void {
     const room = this.rooms.get(roomId);
     if (!room) throw new Error(`Room ${roomId} does not exist on this media node`);

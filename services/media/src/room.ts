@@ -43,6 +43,14 @@ export class Room {
     return this.participantsById.size;
   }
 
+  getParticipant(participantId: string): RoomParticipant | undefined {
+    return this.participantsById.get(participantId);
+  }
+
+  getParticipantByUserId(userId: string): RoomParticipant | undefined {
+    return this.participantByUser.get(userId);
+  }
+
   addParticipant(participant: RoomParticipant): void {
     if (this.closed) throw new Error('Cannot add a Participant to a closed Room');
     if (!participant.id || !participant.userId) throw new Error('Participant id and userId are required');
