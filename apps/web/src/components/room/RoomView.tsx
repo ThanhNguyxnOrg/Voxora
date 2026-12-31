@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ControlsBar } from './ControlsBar';
 import { HostControlsDrawer } from './HostControlsDrawer';
 import { StatsDebugPanel } from './StatsDebugPanel';
@@ -51,57 +52,108 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#0b0f14] text-slate-100">
-      <header className="flex items-center justify-between border-b border-white/10 px-6 py-3">
-        <div className="flex items-center gap-3">
-          <span className="font-semibold tracking-tight">Voxora</span>
-          <span className="text-slate-500">/</span>
-          <span className="font-mono text-xs text-slate-300">Room {roomId}</span>
+    <main className="flex min-h-screen flex-col bg-[#f4f2ed] text-[#141413]">
+      <header className="flex items-center justify-between border-b border-[#d9d5cc] px-6 py-3.5">
+        <Link href="/" className="text-base font-semibold tracking-tight text-[#141413]">
+          Voxora
+        </Link>
+
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-[#59564e]">Room</span>
+          <span className="text-[#b9b4a8]">·</span>
+          <span className="font-medium text-[#141413]">{roomId}</span>
           {locked && (
-            <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-xs text-amber-200 ring-1 ring-amber-400/30">
+            <span className="ml-2 rounded-full border border-[#c9410e]/30 bg-[#c9410e]/10 px-2.5 py-0.5 text-xs font-medium text-[#c9410e]">
               Locked
             </span>
           )}
         </div>
-        <span className="text-xs text-slate-400">SFU · mediasoup</span>
+
+        <div className="flex items-center gap-2 rounded-full border border-[#d9d5cc] bg-white px-3 py-1 text-xs font-medium text-[#141413]">
+          <span
+            className={`h-2 w-2 rounded-full ${
+              recording || broadcasting ? 'bg-[#c9410e]' : 'bg-[#b9b4a8]'
+            }`}
+            aria-hidden="true"
+          />
+          <span className="font-mono-data">
+            {recording ? 'REC' : broadcasting ? 'LIVE' : 'STANDBY'}
+          </span>
+        </div>
       </header>
 
-      <div className="flex flex-1 gap-4 p-4">
-        <section
-          aria-label="Room participants"
-          className="grid flex-1 auto-rows-fr grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          {participants.map((p) => (
-            <article
-              key={p.id}
-              className={`relative flex min-h-64 flex-col justify-between overflow-hidden rounded-2xl border bg-[#121821] p-4 ${
-                p.isSpeaking
-                  ? 'border-teal-400 ring-1 ring-teal-400/40'
-                  : 'border-white/10'
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-black/50 px-2.5 py-1 text-xs font-medium text-slate-100">
-                  {p.displayName} {p.isLocal ? '(Local)' : ''}
-                </span>
-                <span className="rounded-full bg-black/50 px-2.5 py-1 text-xs text-slate-300">
-                  {p.micOn ? (p.isSpeaking ? 'Speaking' : 'Mic On') : 'Muted'}
-                </span>
-              </div>
-
-              <div className="flex flex-1 items-center justify-center">
-                <div className="flex h-20 w-20 items-center justify-center rounded-full border border-white/15 bg-white/5 text-2xl font-semibold text-slate-200">
-                  {p.displayName.slice(0, 1).toUpperCase()}
+      <div className="flex flex-1">
+        <div className="flex flex-1 flex-col justify-between p-6">
+          <section
+            aria-label="Room participants"
+            className={`grid flex-1 auto-rows-fr gap-4 ${
+              participants.length === 1
+                ? 'grid-cols-1'
+                : participants.length === 2
+                  ? 'grid-cols-1 sm:grid-cols-2'
+                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+            }`}
+          >
+            {participants.map((p) => (
+              <article
+                key={p.id}
+                className={`relative flex min-h-80 flex-col justify-between overflow-hidden rounded-xl border bg-[#eceae3] p-5 transition-colors ${
+                  p.isSpeaking
+                    ? 'border-[#c9410e]'
+                    : 'border-[#d9d5cc]'
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="rounded-md bg-white/90 px-2.5 py-1 font-medium text-[#141413] border border-[#d9d5cc]">
+                    {p.isSpeaking && (
+                      <span
+                        className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#c9410e] align-middle"
+                        aria-hidden="true"
+                      />
+                    )}
+                    {p.displayName} {p.isLocal ? '(Local)' : ''}
+                  </span>
+                  <span className="rounded-md bg-white/90 px-2.5 py-1 text-[#59564e] border border-[#d9d5cc]">
+                    {p.micOn ? (p.isSpeaking ? 'Speaking' : 'Mic On') : 'Muted'}
+                  </span>
                 </div>
-              </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-400">
-                <span>{p.cameraOn ? 'Camera ready' : 'Camera off'}</span>
-                <span>Simulcast r0/r1/r2</span>
-              </div>
-            </article>
-          ))}
-        </section>
+                <div className="flex flex-1 flex-col items-center justify-center gap-3">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d9d5cc] bg-white text-2xl font-semibold text-[#141413]">
+                    {p.displayName.slice(0, 1).toUpperCase()}
+                  </div>
+                  <p className="text-xs text-[#59564e]">
+                    {p.cameraOn ? 'Camera preview ready — connect signaling server to stream' : 'Camera off'}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between text-xs text-[#59564e]">
+                  <span>{p.cameraOn ? 'Simulcast r0 / r1 / r2' : 'Audio only'}</span>
+                  <span className="font-mono-data">SFU · mediasoup</span>
+                </div>
+              </article>
+            ))}
+          </section>
+
+          <footer className="mt-6 flex justify-center">
+            <ControlsBar
+              micOn={micOn}
+              cameraOn={cameraOn}
+              screenSharing={screenSharing}
+              showStats={showStats}
+              isHost={isHost}
+              e2eeEnabled={e2eeEnabled}
+              onToggleMic={() => setMicOn((v) => !v)}
+              onToggleCamera={() => setCameraOn((v) => !v)}
+              onToggleScreenShare={() => setScreenSharing((v) => !v)}
+              onToggleStats={() => setShowStats((v) => !v)}
+              onOpenHostControls={() => setShowHost((v) => !v)}
+              onLeave={() => {
+                window.location.href = '/';
+              }}
+            />
+          </footer>
+        </div>
 
         {showStats && (
           <StatsDebugPanel
@@ -126,25 +178,6 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
           />
         )}
       </div>
-
-      <footer className="flex justify-center px-4 pb-5">
-        <ControlsBar
-          micOn={micOn}
-          cameraOn={cameraOn}
-          screenSharing={screenSharing}
-          showStats={showStats}
-          isHost={isHost}
-          e2eeEnabled={e2eeEnabled}
-          onToggleMic={() => setMicOn((v) => !v)}
-          onToggleCamera={() => setCameraOn((v) => !v)}
-          onToggleScreenShare={() => setScreenSharing((v) => !v)}
-          onToggleStats={() => setShowStats((v) => !v)}
-          onOpenHostControls={() => setShowHost((v) => !v)}
-          onLeave={() => {
-            window.location.href = '/';
-          }}
-        />
-      </footer>
     </main>
   );
 }

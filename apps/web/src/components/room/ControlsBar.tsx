@@ -44,93 +44,122 @@ export function ControlsBar({
   return (
     <nav
       aria-label="Room call controls"
-      className="flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/10 bg-[#121821]/95 px-4 py-3 backdrop-blur"
+      className="flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-[#d9d5cc] bg-[#eceae3] p-1.5 shadow-[0_6px_24px_rgba(20,20,19,0.06)]"
     >
-      <button
-        type="button"
+      <DockButton
+        active={!micOn}
+        danger={!micOn}
+        pressed={micOn}
+        label={micOn ? 'Mute' : 'Muted'}
         onClick={onToggleMic}
-        aria-pressed={micOn}
-        className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition ${
-          micOn
-            ? 'bg-white/10 text-slate-100 hover:bg-white/15'
-            : 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-400/40 hover:bg-rose-500/30'
-        }`}
-      >
-        {micOn ? <Mic className="h-4 w-4" aria-hidden="true" /> : <MicOff className="h-4 w-4" aria-hidden="true" />}
-        <span>{micOn ? 'Mic On' : 'Muted'}</span>
-      </button>
+        icon={
+          micOn ? (
+            <Mic className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <MicOff className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          )
+        }
+      />
 
-      <button
-        type="button"
+      <DockButton
+        active={!cameraOn}
+        danger={!cameraOn}
+        pressed={cameraOn}
+        label={cameraOn ? 'Camera' : 'Cam Off'}
         onClick={onToggleCamera}
-        aria-pressed={cameraOn}
-        className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition ${
-          cameraOn
-            ? 'bg-white/10 text-slate-100 hover:bg-white/15'
-            : 'bg-rose-500/20 text-rose-200 ring-1 ring-rose-400/40 hover:bg-rose-500/30'
-        }`}
-      >
-        {cameraOn ? <Video className="h-4 w-4" aria-hidden="true" /> : <VideoOff className="h-4 w-4" aria-hidden="true" />}
-        <span>{cameraOn ? 'Camera On' : 'Camera Off'}</span>
-      </button>
+        icon={
+          cameraOn ? (
+            <Video className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          ) : (
+            <VideoOff className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+          )
+        }
+      />
 
-      <button
-        type="button"
+      <DockButton
+        active={screenSharing}
+        pressed={screenSharing}
+        label={screenSharing ? 'Sharing' : 'Share'}
         onClick={onToggleScreenShare}
-        aria-pressed={screenSharing}
-        className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition ${
-          screenSharing
-            ? 'bg-teal-500/20 text-teal-200 ring-1 ring-teal-400/40'
-            : 'bg-white/10 text-slate-100 hover:bg-white/15'
-        }`}
-      >
-        <MonitorUp className="h-4 w-4" aria-hidden="true" />
-        <span>{screenSharing ? 'Stop Share' : 'Share Screen'}</span>
-      </button>
+        icon={<MonitorUp className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />}
+      />
 
-      <button
-        type="button"
+      <DockButton
+        active={showStats}
+        pressed={showStats}
+        label="Stats"
         onClick={onToggleStats}
-        aria-pressed={showStats}
-        className={`flex min-h-11 items-center gap-2 rounded-xl px-4 text-sm font-medium transition ${
-          showStats
-            ? 'bg-teal-500/20 text-teal-200 ring-1 ring-teal-400/40'
-            : 'bg-white/10 text-slate-100 hover:bg-white/15'
-        }`}
-      >
-        <Activity className="h-4 w-4" aria-hidden="true" />
-        <span>Stats</span>
-      </button>
+        icon={<Activity className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />}
+      />
+
+      {isHost && onOpenHostControls && (
+        <DockButton
+          label="Host"
+          onClick={onOpenHostControls}
+          icon={<Shield className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />}
+        />
+      )}
 
       {e2eeEnabled && (
         <span
-          className="flex min-h-11 items-center gap-1.5 rounded-xl border border-teal-400/30 bg-teal-500/10 px-3 text-xs font-medium text-teal-200"
-          title="End-to-end encryption enabled; server-side recording and broadcast are disabled."
+          className="flex min-h-11 items-center gap-1.5 px-3 text-xs font-medium text-[#1b6b50]"
+          title="End-to-end encryption enabled; server recording and broadcast are disabled."
         >
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />
           E2EE
         </span>
       )}
 
-      {isHost && onOpenHostControls && (
-        <button
-          type="button"
-          onClick={onOpenHostControls}
-          className="flex min-h-11 items-center gap-2 rounded-xl bg-white/10 px-4 text-sm font-medium text-slate-100 hover:bg-white/15"
-        >
-          <Shield className="h-4 w-4" aria-hidden="true" />
-          <span>Host</span>
-        </button>
-      )}
+      <span className="mx-1 hidden h-7 w-px bg-[#d9d5cc] sm:block" aria-hidden="true" />
 
       <button
         type="button"
         onClick={onLeave}
-        className="flex min-h-11 items-center gap-2 rounded-xl bg-rose-600 px-4 text-sm font-semibold text-white hover:bg-rose-500"
+        className="hw-btn flex min-h-11 items-center gap-1.5 rounded-xl bg-[#c9410e] px-4 text-sm font-semibold text-[#f4f2ed] hover:bg-[#a9350a]"
       >
-        <PhoneOff className="h-4 w-4" aria-hidden="true" />
+        <PhoneOff className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         <span>Leave</span>
       </button>
     </nav>
+  );
+}
+
+function DockButton({
+  label,
+  icon,
+  active,
+  danger,
+  pressed,
+  onClick,
+}: {
+  label: string;
+  icon: React.ReactNode;
+  active?: boolean;
+  danger?: boolean;
+  pressed?: boolean;
+  onClick: () => void;
+}) {
+  const tone = danger
+    ? 'bg-[#141413] text-[#f4f2ed] hover:bg-[#2a2926]'
+    : active
+      ? 'bg-white text-[#141413] border border-[#d9d5cc]'
+      : 'text-[#141413] hover:bg-white/70';
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={pressed}
+      className={`hw-btn relative flex min-h-11 min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium ${tone}`}
+    >
+      {active && !danger && (
+        <span
+          className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#c9410e]"
+          aria-hidden="true"
+        />
+      )}
+      {icon}
+      <span>{label}</span>
+    </button>
   );
 }

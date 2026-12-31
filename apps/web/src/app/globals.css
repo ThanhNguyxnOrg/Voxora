@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0b0f14;
-  --bg-surface: #121821;
-  --bg-elevated: #18212c;
-  --border-subtle: rgba(226, 232, 240, 0.1);
-  --border-strong: rgba(226, 232, 240, 0.22);
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
-  --accent-signal: #2dd4bf;
-  --accent-warn: #f59e0b;
-  --accent-danger: #f43f5e;
+  --bg-canvas: #f4f2ed;
+  --bg-surface: #eceae3;
+  --bg-elevated: #ffffff;
+  --border-hairline: #d9d5cc;
+  --border-strong: #b9b4a8;
+  --text-primary: #141413;
+  --text-secondary: #59564e;
+  --accent-signal: #c9410e;
+  --accent-signal-hover: #a9350a;
+  --accent-ok: #1b6b50;
 }
 
 @layer base {
@@ -18,15 +18,88 @@
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: #c9410e;
+    color: #f4f2ed;
   }
 
   *:focus-visible {
     outline: 2px solid var(--accent-signal);
     outline-offset: 2px;
   }
+
+  a {
+    text-underline-offset: 3px;
+  }
 }
 
-.tabular-nums {
+.font-mono-data {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   font-variant-numeric: tabular-nums;
+}
+
+.hw-btn {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.hw-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.hw-lift {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+
+.hw-lift:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+}
+
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.hero-enter {
+  animation: enter-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter {
+    animation: none;
+  }
+  .hw-btn,
+  .hw-lift {
+    transition: none;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+  border: 2px solid var(--bg-canvas);
 }

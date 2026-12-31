@@ -26,41 +26,43 @@ export function HostControlsDrawer({
   return (
     <aside
       aria-label="Host moderation controls"
-      className="w-80 shrink-0 rounded-xl border border-white/10 bg-[#121821] p-4 text-sm text-slate-100 shadow-xl"
+      className="flex w-80 shrink-0 flex-col border-l border-[#d9d5cc] bg-[#f4f2ed] px-6 py-5 text-[#141413]"
     >
-      <div className="flex items-center justify-between border-b border-white/10 pb-3">
-        <h2 className="font-semibold tracking-tight">Host Controls</h2>
+      <div className="flex items-center justify-between pb-4">
+        <h2 className="text-sm font-semibold tracking-tight">Host Controls</h2>
         <button
           type="button"
           onClick={onClose}
-          className="min-h-9 rounded-lg border border-white/10 px-3 text-xs text-slate-300 hover:bg-white/5"
+          className="hw-btn min-h-9 rounded-lg px-2.5 text-xs font-medium text-[#59564e] hover:bg-[#eceae3] hover:text-[#141413]"
         >
           Close
         </button>
       </div>
 
-      <div className="mt-4 space-y-3">
-        <button
-          type="button"
-          onClick={onMuteAll}
-          className="min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-left font-medium hover:bg-white/10"
-        >
-          Mute all Participants
-        </button>
+      <div className="divide-y divide-[#d9d5cc] border-t border-[#d9d5cc]">
+        <div className="space-y-2 py-4">
+          <button
+            type="button"
+            onClick={onMuteAll}
+            className="hw-btn min-h-11 w-full rounded-xl border border-[#d9d5cc] bg-white px-4 text-left text-sm font-medium text-[#141413] hover:border-[#b9b4a8]"
+          >
+            Mute all Participants
+          </button>
 
-        <button
-          type="button"
-          onClick={onToggleLock}
-          aria-pressed={locked}
-          className="min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-left font-medium hover:bg-white/10"
-        >
-          {locked ? 'Unlock Room' : 'Lock Room'}
-        </button>
+          <button
+            type="button"
+            onClick={onToggleLock}
+            aria-pressed={locked}
+            className="hw-btn min-h-11 w-full rounded-xl border border-[#d9d5cc] bg-white px-4 text-left text-sm font-medium text-[#141413] hover:border-[#b9b4a8]"
+          >
+            {locked ? 'Unlock Room' : 'Lock Room'}
+          </button>
+        </div>
 
-        <div className="border-t border-white/10 pt-3">
-          <p className="mb-2 text-xs uppercase tracking-wider text-slate-400">Server Egress</p>
+        <div className="space-y-3 py-4">
+          <h3 className="text-xs font-medium text-[#59564e]">Server Egress</h3>
           {e2eeEnabled && (
-            <p className="mb-3 rounded-lg border border-amber-400/30 bg-amber-500/10 p-2.5 text-xs text-amber-200">
+            <p className="border-l border-[#c9410e] pl-3 text-xs leading-relaxed text-[#59564e]">
               Recording and Broadcast are disabled because E2EE is active. The SFU cannot decrypt frames.
             </p>
           )}
@@ -69,7 +71,7 @@ export function HostControlsDrawer({
               type="button"
               disabled={e2eeEnabled}
               onClick={onToggleRecording}
-              className="min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-left font-medium hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
+              className="hw-btn min-h-11 w-full rounded-xl border border-[#d9d5cc] bg-white px-4 text-left text-sm font-medium text-[#141413] hover:border-[#b9b4a8] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {recording ? 'Stop Recording' : 'Start Recording (MP4)'}
             </button>
@@ -77,7 +79,7 @@ export function HostControlsDrawer({
               type="button"
               disabled={e2eeEnabled}
               onClick={onToggleBroadcast}
-              className="min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-4 text-left font-medium hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-45"
+              className="hw-btn min-h-11 w-full rounded-xl border border-[#d9d5cc] bg-white px-4 text-left text-sm font-medium text-[#141413] hover:border-[#b9b4a8] disabled:cursor-not-allowed disabled:opacity-45"
             >
               {broadcasting ? 'Stop LL-HLS Broadcast' : 'Go Live (LL-HLS)'}
             </button>

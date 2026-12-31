@@ -9,18 +9,19 @@ export function WaitingRoom({ meetingTitle, displayName }: WaitingRoomProps) {
   return (
     <section
       aria-live="polite"
-      className="mx-auto flex max-w-md flex-col items-center rounded-2xl border border-white/10 bg-[#121821] p-8 text-center"
+      className="mx-auto flex max-w-md flex-col items-center rounded-2xl border border-[#d9d5cc] bg-white p-8 text-center text-[#141413]"
     >
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-teal-400/30 bg-teal-500/10 text-teal-300">
-        <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-teal-300" aria-hidden="true" />
-      </div>
-      <h1 className="text-xl font-semibold tracking-tight text-slate-100">Waiting for Host</h1>
-      <p className="mt-2 text-sm text-slate-300">
-        You are waiting to join <strong className="text-slate-100">{meetingTitle}</strong> as{' '}
-        <strong className="text-slate-100">{displayName}</strong>.
+      <span
+        className="mb-5 h-2.5 w-2.5 animate-pulse rounded-full bg-[#c9410e]"
+        aria-hidden="true"
+      />
+      <h1 className="text-xl font-semibold tracking-tight">Waiting for Host</h1>
+      <p className="mt-2 text-sm leading-relaxed text-[#59564e]">
+        You are waiting to join <strong className="font-medium text-[#141413]">{meetingTitle}</strong> as{' '}
+        <strong className="font-medium text-[#141413]">{displayName}</strong>.
       </p>
-      <p className="mt-4 text-xs text-slate-400">
-        Your audio and camera remain off until the Host admits you.
+      <p className="mt-4 text-xs text-[#59564e]">
+        Your microphone and camera stay off until the Host admits you.
       </p>
     </section>
   );

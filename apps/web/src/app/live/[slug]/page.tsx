@@ -38,23 +38,26 @@ export default async function LiveBroadcastPage({
   };
 
   return (
-    <main className="mx-auto min-h-screen max-w-5xl bg-[#0b0f14] px-6 py-10 text-slate-100">
+    <main className="min-h-screen bg-[#f4f2ed] text-[#141413]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
       />
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <Link href="/" className="text-xs text-teal-300 hover:underline">
-            ← Voxora
+      <header className="border-b border-[#d9d5cc]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          <Link href="/" className="text-base font-semibold tracking-tight text-[#141413]">
+            Voxora
           </Link>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight">Live: {slug}</h1>
+          <span className="font-mono-data rounded-full border border-[#d9d5cc] bg-white px-3 py-1 text-xs font-medium text-[#141413]">
+            LL-HLS
+          </span>
         </div>
-        <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-slate-300">
-          LL-HLS
-        </span>
-      </div>
-      <HlsPlayer src={streamUrl} title={`Live broadcast ${slug}`} />
+      </header>
+
+      <section className="mx-auto max-w-5xl px-6 py-10">
+        <h1 className="mb-6 text-2xl font-semibold tracking-tight">Live: {slug}</h1>
+        <HlsPlayer src={streamUrl} title={`Live broadcast ${slug}`} />
+      </section>
     </main>
   );
 }

@@ -23,83 +23,102 @@ export function StatsDebugPanel({
         ? 'Direct (host)'
         : 'Negotiating';
 
+  const middleNode = stats?.isRelayed ? 'coturn' : 'STUN';
+
+  const rows: Array<{ label: string; value: string }> = [
+    { label: 'State', value: connectionState },
+    { label: 'Route', value: routeLabel },
+    { label: 'E2EE', value: e2eeEnabled ? 'Active' : 'Off' },
+    { label: 'RTT', value: stats?.rttMs != null ? `${stats.rttMs} ms` : '—' },
+    { label: 'Jitter', value: stats?.jitterMs != null ? `${stats.jitterMs} ms` : '—' },
+    { label: 'Loss', value: stats?.packetLossPercent != null ? `${stats.packetLossPercent}%` : '—' },
+    { label: 'Codec', value: stats?.codec ?? '—' },
+    { label: 'Downlink', value: stats ? `${stats.inboundBitrateKbps} kbps` : '—' },
+    { label: 'Uplink', value: stats ? `${stats.outboundBitrateKbps} kbps` : '—' },
+    {
+      label: 'Resolution',
+      value:
+        stats?.frameWidth && stats?.frameHeight
+          ? `${stats.frameWidth}×${stats.frameHeight}`
+          : '—',
+    },
+    {
+      label: 'Frame Rate',
+      value: stats?.framesPerSecond != null ? `${Math.round(stats.framesPerSecond)} fps` : '—',
+    },
+  ];
+
   return (
     <aside
       aria-label="WebRTC connection diagnostics"
-      className="w-80 shrink-0 rounded-xl border border-white/10 bg-[#121821] p-4 text-sm text-slate-100 shadow-xl"
+      className="flex w-80 shrink-0 flex-col border-l border-[#d9d5cc] bg-[#f4f2ed] px-6 py-5 text-[#141413]"
     >
-      <div className="flex items-center justify-between border-b border-white/10 pb-3">
-        <div>
-          <h2 className="font-semibold tracking-tight">Signal Map</h2>
-          <p className="text-xs text-slate-400">Live RTCPeerConnection telemetry</p>
-        </div>
+      <div className="flex items-center justify-between pb-4">
+        <h2 className="text-sm font-semibold tracking-tight">Signal Map</h2>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close diagnostics panel"
-          className="min-h-9 min-w-9 rounded-lg border border-white/10 px-2 text-xs text-slate-300 hover:bg-white/5"
+          className="hw-btn min-h-9 rounded-lg px-2.5 text-xs font-medium text-[#59564e] hover:bg-[#eceae3] hover:text-[#141413]"
         >
           Close
         </button>
       </div>
 
-      {/* ICE Route Indicator */}
-      <div className="mt-4 rounded-lg border border-white/10 bg-[#0b0f14] p-3">
-        <div className="flex items-center justify-between">
-          <span className="text-xs uppercase tracking-wider text-slate-400">ICE Route</span>
-          <span
-            className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-              stats?.isRelayed
-                ? 'bg-amber-500/15 text-amber-300 ring-1 ring-amber-400/30'
-                : 'bg-teal-500/15 text-teal-300 ring-1 ring-teal-400/30'
-            }`}
-          >
-            {routeLabel}
-          </span>
-        </div>
-        <div className="mt-3 flex items-center justify-between text-xs text-slate-300">
-          <span>Client</span>
-          <span className="mx-2 h-px flex-1 bg-white/20" />
-          <span>{stats?.isRelayed ? 'coturn' : 'STUN'}</span>
-          <span className="mx-2 h-px flex-1 bg-white/20" />
-          <span>SFU</span>
+      {/* Flat geometric route diagram */}
+      <div className="border-y border-[#d9d5cc] py-6">
+        <div className="flex items-center justify-between px-1">
+          <Node label="Client" active={connectionState === 'connected'} />
+          <Connector dashed={connectionState !== 'connected'} />
+          <Node label={middleNode} warn={Boolean(stats?.isRelayed)} active={connectionState === 'connected'} />
+          <Connector dashed={connectionState !== 'connected'} />
+          <Node label="SFU" active={connectionState === 'connected'} />
         </div>
       </div>
 
-      <dl className="mt-4 grid grid-cols-2 gap-3 tabular-nums">
-        <Metric label="State" value={connectionState} />
-        <Metric label="E2EE" value={e2eeEnabled ? 'Active' : 'Off'} />
-        <Metric label="RTT" value={stats?.rttMs != null ? `${stats.rttMs} ms` : '—'} />
-        <Metric label="Jitter" value={stats?.jitterMs != null ? `${stats.jitterMs} ms` : '—'} />
-        <Metric
-          label="Packet Loss"
-          value={stats?.packetLossPercent != null ? `${stats.packetLossPercent}%` : '—'}
-        />
-        <Metric label="Codec" value={stats?.codec ?? '—'} />
-        <Metric label="Downlink" value={stats ? `${stats.inboundBitrateKbps} kbps` : '—'} />
-        <Metric label="Uplink" value={stats ? `${stats.outboundBitrateKbps} kbps` : '—'} />
-        <Metric
-          label="Resolution"
-          value={
-            stats?.frameWidth && stats?.frameHeight
-              ? `${stats.frameWidth}×${stats.frameHeight}`
-              : '—'
-          }
-        />
-        <Metric
-          label="FPS"
-          value={stats?.framesPerSecond != null ? `${Math.round(stats.framesPerSecond)}` : '—'}
-        />
+      {/* Flat ruled telemetry ledger — zero nested card boxes */}
+      <dl className="divide-y divide-[#d9d5cc] text-[13px]">
+        {rows.map((row) => (
+          <div key={row.label} className="flex items-baseline justify-between py-2.5">
+            <dt className="text-[#59564e]">{row.label}</dt>
+            <dd className="font-mono-data font-medium text-[#141413]">{row.value}</dd>
+          </div>
+        ))}
       </dl>
     </aside>
   );
 }
 
-function Metric({ label, value }: { label: string; value: string }) {
+function Node({
+  label,
+  active,
+  warn,
+}: {
+  label: string;
+  active?: boolean;
+  warn?: boolean;
+}) {
+  const dotClass = warn
+    ? 'bg-[#c9410e]'
+    : active
+      ? 'bg-[#1b6b50]'
+      : 'bg-[#b9b4a8]';
+
   return (
-    <div className="rounded-lg border border-white/10 bg-[#0b0f14] px-3 py-2">
-      <dt className="text-[11px] uppercase tracking-wider text-slate-400">{label}</dt>
-      <dd className="mt-0.5 font-mono text-sm text-slate-100">{value}</dd>
+    <div className="flex flex-col items-center gap-2">
+      <span className={`h-2.5 w-2.5 rounded-full ${dotClass}`} aria-hidden="true" />
+      <span className="text-xs font-medium text-[#141413]">{label}</span>
     </div>
+  );
+}
+
+function Connector({ dashed }: { dashed?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`mx-2 mb-5 h-px flex-1 ${
+        dashed ? 'border-t border-dashed border-[#b9b4a8]' : 'bg-[#141413]/35'
+      }`}
+    />
   );
 }
