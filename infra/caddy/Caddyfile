@@ -1,0 +1,19 @@
+{$VOXORA_DOMAIN} {
+  encode zstd gzip
+
+  handle /api/* {
+    reverse_proxy api:3001
+  }
+
+  handle /ws* {
+    reverse_proxy media:3002
+  }
+
+  handle /hls/* {
+    reverse_proxy minio:9000
+  }
+
+  handle {
+    reverse_proxy web:3000
+  }
+}
