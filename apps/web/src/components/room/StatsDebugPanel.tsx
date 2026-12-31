@@ -91,7 +91,7 @@ export function StatsDebugPanel({
       <div className="border-y border-[var(--border-subtle)] py-5">
         <svg
           viewBox="0 0 260 52"
-          className="w-full"
+          className="mx-auto w-full max-w-[240px]"
           role="img"
           aria-label={`ICE route: Client to ${middleNode} to SFU`}
         >

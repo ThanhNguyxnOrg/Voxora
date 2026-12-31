@@ -152,3 +152,12 @@ html[data-theme="light"] {
   border-radius: 9999px;
   border: 2px solid var(--bg-canvas);
 }
+
+html[data-theme="dark"] .logo-for-light,
+html:not([data-theme="light"]) .logo-for-light {
+  display: none;
+}
+
+html[data-theme="light"] .logo-for-dark {
+  display: none;
+}

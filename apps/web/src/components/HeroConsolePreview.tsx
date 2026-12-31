@@ -17,6 +17,7 @@ type RouteMode = 'stun' | 'turn';
 export function HeroConsolePreview() {
   const [route, setRoute] = useState<RouteMode>('stun');
   const [muted, setMuted] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const [showStats, setShowStats] = useState(true);
   const [e2ee, setE2ee] = useState(false);
 
@@ -216,16 +217,41 @@ export function HeroConsolePreview() {
                 onClick={() => setShowStats((v) => !v)}
                 icon={<Activity className="h-3.5 w-3.5" />}
               />
-              <span className="inline-flex h-8 items-center gap-1.5 px-2.5 text-[11px] text-[var(--text-secondary)]">
-                <MonitorUp className="h-3.5 w-3.5" aria-hidden="true" />
-                Share
-              </span>
+              <MiniControl
+                active={sharing}
+                label={sharing ? 'Stop share' : 'Share'}
+                onClick={() => setSharing((v) => !v)}
+                icon={<MonitorUp className="h-3.5 w-3.5" />}
+              />
             </div>
 
             <span className="text-[11px] text-[var(--text-secondary)]">
-              {e2ee ? 'Recording blocked while encrypted' : 'Recording available'}
+              {sharing
+                ? 'Sharing screen (preview)'
+                : e2ee
+                  ? 'Recording blocked while encrypted'
+                  : 'Recording available'}
             </span>
           </div>
+
+          {sharing && (
+            <div className="mt-3 flex items-center justify-between rounded-lg border border-[var(--accent-ok)]/40 bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs">
+              <div className="flex items-center gap-2 text-[var(--text-primary)]">
+                <MonitorUp className="h-4 w-4 text-[var(--accent-ok)]" aria-hidden="true" />
+                <span className="font-medium">Sharing application window</span>
+                <span className="font-mono-data hidden text-[11px] text-[var(--text-secondary)] sm:inline">
+                  1920×1080 · 30 fps
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSharing(false)}
+                className="font-medium text-[var(--accent-danger)] hover:underline"
+              >
+                Stop
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Collapsible connection stats panel */}
@@ -241,7 +267,7 @@ export function HeroConsolePreview() {
             <div className="my-4 border-y border-[var(--border-subtle)] py-4">
               <svg
                 viewBox="0 0 220 44"
-                className="w-full"
+                className="mx-auto w-full max-w-[240px]"
                 role="img"
                 aria-label={`Route from client through ${telemetry.middle} to SFU`}
               >
