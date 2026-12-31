@@ -1,7 +1,7 @@
 {
   "name": "voxora",
   "private": true,
-  "packageManager": "pnpm@12.8.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=22",
     "pnpm": ">=10"
@@ -15,6 +15,6 @@
   },
   "devDependencies": {
     "turbo": "^2.11.19",
-    "typescript": "^7.1.2"
+    "typescript": "^5.9.3"
   }
 }
