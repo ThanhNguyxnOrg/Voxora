@@ -9,6 +9,7 @@ describe('TURN credentials', () => {
       'turn:turn.example.test:3478?transport=udp',
     ]);
     const [expiry, userId] = credentials.username.split(':');
+    // Matches coturn `use-auth-secret` (draft-uberti-behave-turn-rest-00) HMAC-SHA1 contract.
     const expectedCredential = createHmac('sha1', secret)
       .update(credentials.username)
       .digest('base64');
