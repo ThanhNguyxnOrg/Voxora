@@ -10,6 +10,11 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32),
   TURN_SECRET: z.string().min(32),
   TURN_URLS: z.string().min(1),
+  S3_ENDPOINT: z.string().url(),
+  S3_REGION: z.string().min(1),
+  S3_BUCKET: z.string().min(3).max(63),
+  S3_ACCESS_KEY: z.string().min(1),
+  S3_SECRET_KEY: z.string().min(1),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
   REFRESH_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(2_592_000),
 });

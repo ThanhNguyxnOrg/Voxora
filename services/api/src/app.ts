@@ -2,6 +2,7 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
+import websocket from '@fastify/websocket';
 import Fastify from 'fastify';
 import type { Redis } from 'ioredis';
 import { collectDefaultMetrics, Registry } from '@prometheus-io/client';
@@ -10,6 +11,13 @@ import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerTurnRoutes } from './modules/turn/routes.js';
 import { registerWorkspaceRoutes } from './modules/workspaces/routes.js';
 import { registerChannelRoutes } from './modules/channels/routes.js';
+import { registerChatRoutes } from './modules/chat/routes.js';
+import { registerChatWebSocket } from './modules/chat/ws.js';
+import { registerUploadRoutes } from './modules/uploads/routes.js';
+import { signUploadPost } from './modules/uploads/s3Storage.js';
+import { registerMeetingsRoutes } from './modules/meetings/routes.js';
+import { registerBroadcastRoutes } from './modules/broadcasts/routes.js';
+import { registerRecordingRoutes } from './modules/recordings/routes.js';
 import { registerAuthenticate } from './plugins/authenticate.js';
 
 export interface AppOptions {
@@ -44,6 +52,7 @@ export async function buildApp(options: AppOptions) {
     timeWindow: 60_000,
     skipOnError: false,
   });
+  await app.register(websocket);
   registerAuthenticate(app, options.jwtSecret);
 
   app.get('/health', async (_request, reply) => {
@@ -71,6 +80,12 @@ export async function buildApp(options: AppOptions) {
     });
     await registerWorkspaceRoutes(routes);
     await registerChannelRoutes(routes);
+    await registerChatRoutes(routes, { redis: options.redis });
+    await registerChatWebSocket(routes, { redis: options.redis });
+    await registerUploadRoutes(routes, { signPost: signUploadPost });
+    await registerMeetingsRoutes(routes, { jwtSecret: options.jwtSecret });
+    await registerBroadcastRoutes(routes);
+    await registerRecordingRoutes(routes);
   });
 
   app.setErrorHandler((error, request, reply) => {

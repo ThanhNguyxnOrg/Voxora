@@ -10,6 +10,22 @@ minimumReleaseAgeExclude:
   - "@turbo/windows-64@2.11.19"
   - "@turbo/windows-arm64@2.11.19"
   - turbo@2.11.19
+  - "@aws-sdk/checksums@3.1003.3"
+  - "@aws-sdk/client-s3@3.1200.0"
+  - "@aws-sdk/core@3.982.5"
+  - "@aws-sdk/credential-provider-env@3.972.94"
+  - "@aws-sdk/credential-provider-http@3.973.5"
+  - "@aws-sdk/credential-provider-ini@3.974.5"
+  - "@aws-sdk/credential-provider-login@3.973.5"
+  - "@aws-sdk/credential-provider-node@3.973.5"
+  - "@aws-sdk/credential-provider-process@3.972.94"
+  - "@aws-sdk/credential-provider-sso@3.974.5"
+  - "@aws-sdk/credential-provider-web-identity@3.973.5"
+  - "@aws-sdk/middleware-sdk-s3@3.972.102"
+  - "@aws-sdk/nested-clients@3.998.13"
+  - "@aws-sdk/s3-presigned-post@3.1200.0"
+  - "@aws-sdk/signature-v4-multi-region@3.996.56"
+  - "@aws-sdk/token-providers@3.1200.0"
 allowBuilds:
   argon2@0.45.3: true
   esbuild@0.25.12: true
