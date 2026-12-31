@@ -1,20 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ControlsBar } from './ControlsBar';
 import { HostControlsDrawer } from './HostControlsDrawer';
 import { StatsDebugPanel } from './StatsDebugPanel';
-import type { RoomStatsSnapshot } from '@/lib/useRoomStats';
-
-interface ParticipantTile {
-  id: string;
-  displayName: string;
-  isSpeaking: boolean;
-  micOn: boolean;
-  cameraOn: boolean;
-  isLocal?: boolean;
-}
+import { MEDIA_WS_URL } from '@/lib/apiClient';
+import { VoxoraMediaClient } from '@/lib/mediaClient';
+import { parseRtcStats, type PreviousByteCounters, type RoomStatsSnapshot } from '@/lib/useRoomStats';
 
 interface RoomViewProps {
   roomId: string;
@@ -22,33 +15,200 @@ interface RoomViewProps {
   isHost?: boolean;
 }
 
+const EMPTY_STATS: RoomStatsSnapshot = {
+  rttMs: null,
+  jitterMs: null,
+  packetLossPercent: null,
+  inboundBitrateKbps: 0,
+  outboundBitrateKbps: 0,
+  candidateType: 'unknown',
+  isRelayed: false,
+  codec: null,
+  frameWidth: null,
+  frameHeight: null,
+  framesPerSecond: null,
+  timestamp: 0,
+};
+
 export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomViewProps) {
-  const [micOn, setMicOn] = useState(true);
-  const [cameraOn, setCameraOn] = useState(true);
+  const [micOn, setMicOn] = useState(false);
+  const [cameraOn, setCameraOn] = useState(false);
   const [screenSharing, setScreenSharing] = useState(false);
   const [showStats, setShowStats] = useState(true);
   const [showHost, setShowHost] = useState(false);
   const [locked, setLocked] = useState(false);
   const [recording, setRecording] = useState(false);
   const [broadcasting, setBroadcasting] = useState(false);
+  const [connectionState, setConnectionState] = useState<'connecting' | 'connected' | 'reconnecting' | 'disconnected'>('disconnected');
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const [stats, setStats] = useState<RoomStatsSnapshot>(EMPTY_STATS);
+  const [modeLabel, setModeLabel] = useState<'LOCAL PREVIEW' | 'SFU LIVE'>('LOCAL PREVIEW');
 
-  const participants: ParticipantTile[] = [
-    { id: 'local', displayName: 'You', isSpeaking: micOn, micOn, cameraOn, isLocal: true },
-  ];
+  const localVideoRef = useRef<HTMLVideoElement | null>(null);
+  const screenVideoRef = useRef<HTMLVideoElement | null>(null);
+  const localStreamRef = useRef<MediaStream | null>(null);
+  const screenStreamRef = useRef<MediaStream | null>(null);
+  const clientRef = useRef<VoxoraMediaClient | null>(null);
+  const prevCountersRef = useRef<PreviousByteCounters | undefined>(undefined);
 
-  const stats: RoomStatsSnapshot = {
-    rttMs: null,
-    jitterMs: null,
-    packetLossPercent: null,
-    inboundBitrateKbps: 0,
-    outboundBitrateKbps: 0,
-    candidateType: 'unknown',
-    isRelayed: false,
-    codec: null,
-    frameWidth: null,
-    frameHeight: null,
-    framesPerSecond: null,
-    timestamp: Date.now(),
+  // Connect to mediasoup signaling automatically if a room-join token is present in URL hash
+  useEffect(() => {
+    const hash = window.location.hash.replace(/^#/, '');
+    const params = new URLSearchParams(hash);
+    const token = params.get('token');
+    if (!token) return;
+
+    const client = new VoxoraMediaClient();
+    clientRef.current = client;
+    client.onConnectionStateChange = (state) => {
+      setConnectionState(state);
+      setModeLabel(state === 'connected' ? 'SFU LIVE' : 'LOCAL PREVIEW');
+    };
+
+    let statsTimer: number | undefined;
+
+    client
+      .connect(MEDIA_WS_URL, token)
+      .then(() => {
+        setModeLabel('SFU LIVE');
+        statsTimer = window.setInterval(async () => {
+          try {
+            const reports = await client.getStats();
+            const flat: Array<Record<string, unknown>> = [];
+            for (const report of reports) {
+              report.forEach((stat) => flat.push(stat as Record<string, unknown>));
+            }
+            if (flat.length > 0) {
+              const { snapshot, counters } = parseRtcStats(flat, prevCountersRef.current);
+              prevCountersRef.current = counters;
+              setStats(snapshot);
+            }
+          } catch {
+            // ignore transient stats polling error
+          }
+        }, 1000);
+      })
+      .catch((err) => {
+        setMediaError(err instanceof Error ? err.message : 'Unable to connect to signaling server');
+      });
+
+    return () => {
+      if (statsTimer) window.clearInterval(statsTimer);
+      client.close();
+      clientRef.current = null;
+    };
+  }, []);
+
+  // Stop active browser tracks on unmount
+  useEffect(() => {
+    return () => {
+      localStreamRef.current?.getTracks().forEach((t) => t.stop());
+      screenStreamRef.current?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
+
+  const ensureLocalStream = async (wantAudio: boolean, wantVideo: boolean) => {
+    setMediaError(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: wantAudio,
+        video: wantVideo ? { width: { ideal: 1280 }, height: { ideal: 720 } } : false,
+      });
+
+      const existing = localStreamRef.current;
+      if (existing) {
+        if (wantAudio) {
+          existing.getAudioTracks().forEach((t) => t.stop());
+          stream.getAudioTracks().forEach((t) => existing.addTrack(t));
+        }
+        if (wantVideo) {
+          existing.getVideoTracks().forEach((t) => t.stop());
+          stream.getVideoTracks().forEach((t) => existing.addTrack(t));
+        }
+      } else {
+        localStreamRef.current = stream;
+      }
+
+      if (localVideoRef.current && localStreamRef.current) {
+        localVideoRef.current.srcObject = localStreamRef.current;
+      }
+
+      const client = clientRef.current;
+      if (client && connectionState === 'connected') {
+        for (const track of stream.getTracks()) {
+          const source = track.kind === 'audio' ? 'mic' : 'camera';
+          await client.publishTrack(track, source);
+        }
+      }
+      return true;
+    } catch (err) {
+      setMediaError(
+        err instanceof Error ? err.message : 'Camera/microphone permission denied or unavailable',
+      );
+      return false;
+    }
+  };
+
+  const handleToggleMic = async () => {
+    if (micOn) {
+      localStreamRef.current?.getAudioTracks().forEach((t) => {
+        t.enabled = false;
+      });
+      setMicOn(false);
+      return;
+    }
+    const existingAudio = localStreamRef.current?.getAudioTracks()[0];
+    if (existingAudio) {
+      existingAudio.enabled = true;
+      setMicOn(true);
+      return;
+    }
+    const ok = await ensureLocalStream(true, false);
+    if (ok) setMicOn(true);
+  };
+
+  const handleToggleCamera = async () => {
+    if (cameraOn) {
+      localStreamRef.current?.getVideoTracks().forEach((t) => {
+        t.stop();
+        localStreamRef.current?.removeTrack(t);
+      });
+      if (localVideoRef.current) localVideoRef.current.srcObject = null;
+      setCameraOn(false);
+      return;
+    }
+    const ok = await ensureLocalStream(false, true);
+    if (ok) setCameraOn(true);
+  };
+
+  const handleToggleScreenShare = async () => {
+    if (screenSharing) {
+      screenStreamRef.current?.getTracks().forEach((t) => t.stop());
+      screenStreamRef.current = null;
+      if (screenVideoRef.current) screenVideoRef.current.srcObject = null;
+      setScreenSharing(false);
+      return;
+    }
+    setMediaError(null);
+    try {
+      const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+      screenStreamRef.current = stream;
+      if (screenVideoRef.current) screenVideoRef.current.srcObject = stream;
+      const videoTrack = stream.getVideoTracks()[0];
+      if (videoTrack) {
+        videoTrack.addEventListener('ended', () => {
+          screenStreamRef.current = null;
+          if (screenVideoRef.current) screenVideoRef.current.srcObject = null;
+          setScreenSharing(false);
+        });
+        if (clientRef.current && connectionState === 'connected') {
+          await clientRef.current.publishTrack(videoTrack, 'screen');
+        }
+      }
+      setScreenSharing(true);
+    } catch (err) {
+      setMediaError(err instanceof Error ? err.message : 'Screen share was cancelled');
+    }
   };
 
   return (
@@ -72,67 +232,116 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
         <div className="flex items-center gap-2 rounded-full border border-[#d9d5cc] bg-white px-3 py-1 text-xs font-medium text-[#141413]">
           <span
             className={`h-2 w-2 rounded-full ${
-              recording || broadcasting ? 'bg-[#c9410e]' : 'bg-[#b9b4a8]'
+              recording || broadcasting
+                ? 'bg-[#c9410e]'
+                : connectionState === 'connected'
+                  ? 'bg-[#1b6b50]'
+                  : 'bg-[#b9b4a8]'
             }`}
             aria-hidden="true"
           />
           <span className="font-mono-data">
-            {recording ? 'REC' : broadcasting ? 'LIVE' : 'STANDBY'}
+            {recording ? 'REC' : broadcasting ? 'LIVE' : modeLabel}
           </span>
         </div>
       </header>
 
       <div className="flex flex-1">
         <div className="flex flex-1 flex-col justify-between p-6">
+          {mediaError && (
+            <div
+              role="alert"
+              className="mb-4 flex items-center justify-between border-l border-[#c9410e] bg-[#eceae3] px-4 py-2.5 text-xs text-[#141413]"
+            >
+              <span>{mediaError}</span>
+              <button
+                type="button"
+                onClick={() => setMediaError(null)}
+                className="ml-4 font-medium text-[#59564e] hover:text-[#141413]"
+              >
+                Dismiss
+              </button>
+            </div>
+          )}
+
           <section
             aria-label="Room participants"
             className={`grid flex-1 auto-rows-fr gap-4 ${
-              participants.length === 1
-                ? 'grid-cols-1'
-                : participants.length === 2
-                  ? 'grid-cols-1 sm:grid-cols-2'
-                  : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'
+              screenSharing ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
             }`}
           >
-            {participants.map((p) => (
-              <article
-                key={p.id}
-                className={`relative flex min-h-80 flex-col justify-between overflow-hidden rounded-xl border bg-[#eceae3] p-5 transition-colors ${
-                  p.isSpeaking
-                    ? 'border-[#c9410e]'
-                    : 'border-[#d9d5cc]'
-                }`}
-              >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="rounded-md bg-white/90 px-2.5 py-1 font-medium text-[#141413] border border-[#d9d5cc]">
-                    {p.isSpeaking && (
-                      <span
-                        className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#c9410e] align-middle"
-                        aria-hidden="true"
-                      />
-                    )}
-                    {p.displayName} {p.isLocal ? '(Local)' : ''}
-                  </span>
-                  <span className="rounded-md bg-white/90 px-2.5 py-1 text-[#59564e] border border-[#d9d5cc]">
-                    {p.micOn ? (p.isSpeaking ? 'Speaking' : 'Mic On') : 'Muted'}
-                  </span>
-                </div>
+            {/* Local camera / avatar tile */}
+            <article
+              className={`relative flex min-h-80 flex-col justify-between overflow-hidden rounded-xl border bg-[#eceae3] ${
+                micOn ? 'border-[#c9410e]' : 'border-[#d9d5cc]'
+              }`}
+            >
+              <video
+                ref={localVideoRef}
+                autoPlay
+                muted
+                playsInline
+                className={`absolute inset-0 h-full w-full object-cover ${cameraOn ? 'block' : 'hidden'}`}
+              />
 
-                <div className="flex flex-1 flex-col items-center justify-center gap-3">
+              <div className="relative z-10 flex items-center justify-between p-4 text-xs">
+                <span className="rounded-md border border-[#d9d5cc] bg-white/90 px-2.5 py-1 font-medium text-[#141413]">
+                  {micOn && (
+                    <span
+                      className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#c9410e] align-middle"
+                      aria-hidden="true"
+                    />
+                  )}
+                  You (Local)
+                </span>
+                <span className="rounded-md border border-[#d9d5cc] bg-white/90 px-2.5 py-1 text-[#59564e]">
+                  {micOn ? 'Mic On' : 'Muted'}
+                </span>
+              </div>
+
+              {!cameraOn && (
+                <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
                   <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d9d5cc] bg-white text-2xl font-semibold text-[#141413]">
-                    {p.displayName.slice(0, 1).toUpperCase()}
+                    Y
                   </div>
                   <p className="text-xs text-[#59564e]">
-                    {p.cameraOn ? 'Camera preview ready — connect signaling server to stream' : 'Camera off'}
+                    Click <strong>Camera</strong> or <strong>Mute</strong> below to test real local WebRTC media.
                   </p>
+                  {connectionState !== 'connected' && (
+                    <Link
+                      href="/auth"
+                      className="text-xs font-medium text-[#c9410e] hover:underline"
+                    >
+                      Sign in to connect via mediasoup SFU →
+                    </Link>
+                  )}
                 </div>
+              )}
 
-                <div className="flex items-center justify-between text-xs text-[#59564e]">
-                  <span>{p.cameraOn ? 'Simulcast r0 / r1 / r2' : 'Audio only'}</span>
-                  <span className="font-mono-data">SFU · mediasoup</span>
-                </div>
+              <div className="relative z-10 flex items-center justify-between p-4 text-xs">
+                <span className="rounded-md bg-white/85 px-2 py-0.5 text-[#59564e]">
+                  {cameraOn ? 'Live Camera · Simulcast r0/r1/r2' : 'Camera off'}
+                </span>
+                <span className="font-mono-data rounded-md bg-white/85 px-2 py-0.5 text-[#59564e]">
+                  SFU · mediasoup
+                </span>
+              </div>
+            </article>
+
+            {screenSharing && (
+              <article className="relative flex min-h-80 flex-col justify-between overflow-hidden rounded-xl border border-[#d9d5cc] bg-[#141413]">
+                <video
+                  ref={screenVideoRef}
+                  autoPlay
+                  muted
+                  playsInline
+                  className="h-full w-full object-contain"
+                />
+                <span className="absolute left-4 top-4 rounded-md bg-white/90 px-2.5 py-1 text-xs font-medium text-[#141413]">
+                  Screen Share (Local)
+                </span>
               </article>
-            ))}
+            )}
           </section>
 
           <footer className="mt-6 flex justify-center">
@@ -143,12 +352,15 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
               showStats={showStats}
               isHost={isHost}
               e2eeEnabled={e2eeEnabled}
-              onToggleMic={() => setMicOn((v) => !v)}
-              onToggleCamera={() => setCameraOn((v) => !v)}
-              onToggleScreenShare={() => setScreenSharing((v) => !v)}
+              onToggleMic={() => void handleToggleMic()}
+              onToggleCamera={() => void handleToggleCamera()}
+              onToggleScreenShare={() => void handleToggleScreenShare()}
               onToggleStats={() => setShowStats((v) => !v)}
               onOpenHostControls={() => setShowHost((v) => !v)}
               onLeave={() => {
+                localStreamRef.current?.getTracks().forEach((t) => t.stop());
+                screenStreamRef.current?.getTracks().forEach((t) => t.stop());
+                clientRef.current?.close();
                 window.location.href = '/';
               }}
             />
@@ -158,7 +370,7 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
         {showStats && (
           <StatsDebugPanel
             stats={stats}
-            connectionState="disconnected"
+            connectionState={connectionState}
             e2eeEnabled={e2eeEnabled}
             onClose={() => setShowStats(false)}
           />
@@ -170,7 +382,12 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
             e2eeEnabled={e2eeEnabled}
             recording={recording}
             broadcasting={broadcasting}
-            onMuteAll={() => setMicOn(false)}
+            onMuteAll={() => {
+              localStreamRef.current?.getAudioTracks().forEach((t) => {
+                t.enabled = false;
+              });
+              setMicOn(false);
+            }}
             onToggleLock={() => setLocked((v) => !v)}
             onToggleRecording={() => setRecording((v) => !v)}
             onToggleBroadcast={() => setBroadcasting((v) => !v)}

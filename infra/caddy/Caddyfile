@@ -6,7 +6,7 @@
   }
 
   handle /ws* {
-    reverse_proxy media:3002
+    reverse_proxy media:4001
   }
 
   handle /hls/* {
