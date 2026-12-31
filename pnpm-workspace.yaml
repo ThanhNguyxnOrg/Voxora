@@ -12,5 +12,8 @@ minimumReleaseAgeExclude:
   - turbo@2.11.19
 allowBuilds:
   argon2@0.45.3: true
+  esbuild@0.25.12: true
+  esbuild@0.28.2: true
+  mediasoup@3.40.0: true
 overrides:
   "esbuild@<0.25.0": 0.25.12
