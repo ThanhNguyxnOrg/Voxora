@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BrandMark } from '@/components/BrandMark';
 import { HeroConsolePreview } from '@/components/HeroConsolePreview';
+import { SignalJourney } from '@/components/SignalJourney';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://voxora.local';
@@ -62,6 +63,7 @@ export default function LandingPage() {
         </div>
       </header>
 
+      {/* Act 1 — Hero + Interactive Desktop Preview */}
       <section className="mx-auto max-w-6xl px-6 pb-20 pt-14">
         <div className="hero-enter flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -94,29 +96,34 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-rail)]">
-        <div className="mx-auto max-w-6xl px-6 py-20">
-          <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
-            Built to be inspected, not hidden behind a black box
-          </h2>
+      {/* Act 2 — Scroll-driven Signal Journey */}
+      <SignalJourney />
 
-          <div className="mt-10 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
-            <SpecRow
-              label="Media engine"
-              summary="Runs mediasoup workers per CPU core with custom WebSocket signaling, simulcast quality layers, reconnect recovery, and a live stats drawer."
-            />
-            <SpecRow
-              label="Accounts and chat"
-              summary="Separate Fastify API backed by PostgreSQL and Redis for workspaces, channel permissions, realtime messages, file uploads, and waiting rooms."
-            />
-            <SpecRow
-              label="Real encryption limits"
-              summary="Turn on end-to-end encryption for a meeting and the server blocks recording and livestreaming with a 409 response."
-            />
-            <SpecRow
-              label="Broadcast scaling"
-              summary="Keep interactive calls sub-second on WebRTC while sending public livestreams through FFmpeg to low-latency HLS."
-            />
+      {/* Act 3 — Architecture & Final CTA */}
+      <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-8 px-6 py-20 lg:flex-row lg:items-end">
+          <div className="max-w-xl">
+            <h2 className="text-3xl font-semibold leading-tight tracking-[-0.03em]">
+              Try the room UI locally or inspect the full stack.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[var(--text-secondary)]">
+              Open the demo room to test your camera, microphone, and screen share in the browser,
+              or sign in against the Fastify API and mediasoup SFU running on Docker.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/room/demo-room"
+              className="hw-btn inline-flex min-h-11 items-center rounded-lg bg-[var(--btn-primary-bg)] px-5 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
+            >
+              Open demo room
+            </Link>
+            <Link
+              href="/auth"
+              className="hw-btn inline-flex min-h-11 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+            >
+              Connect local backend
+            </Link>
           </div>
         </div>
       </section>
@@ -132,16 +139,5 @@ export default function LandingPage() {
         </div>
       </footer>
     </main>
-  );
-}
-
-function SpecRow({ label, summary }: { label: string; summary: string }) {
-  return (
-    <div className="grid gap-3 py-6 sm:grid-cols-12 sm:items-baseline">
-      <h3 className="text-sm font-semibold text-[var(--text-primary)] sm:col-span-3">{label}</h3>
-      <p className="max-w-[68ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:col-span-9">
-        {summary}
-      </p>
-    </div>
   );
 }
