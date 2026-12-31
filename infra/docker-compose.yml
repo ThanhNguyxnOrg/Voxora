@@ -40,10 +40,12 @@ services:
       - /etc/coturn/turnserver.conf
       - --static-auth-secret=${TURN_SECRET:?set TURN_SECRET}
       - --external-ip=${TURN_EXTERNAL_IP:-127.0.0.1}
+      - --min-port=${TURN_MIN_PORT:-49152}
+      - --max-port=${TURN_MAX_PORT:-49252}
     ports:
       - "3478:3478/udp"
       - "3478:3478/tcp"
-      - "40000-40100:40000-40100/udp"
+      - "49152-49252:49152-49252/udp"
     volumes:
       - ./coturn/turnserver.conf:/etc/coturn/turnserver.conf:ro
 
