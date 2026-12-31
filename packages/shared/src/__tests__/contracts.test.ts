@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { hasPermission, Permission } from '../permissions.js';
 import { RoomJoinTokenPayloadSchema } from '../tokens.js';
-import { ClientSignalRequestSchema } from '../signaling.js';
+import { ClientSignalRequestSchema, ServerSignalResponseSchema } from '../signaling.js';
 
 describe('shared contracts', () => {
   it('checks individual permission bits in a combined mask', () => {
@@ -32,6 +32,26 @@ describe('shared contracts', () => {
     });
 
     expect(result.success).toBe(false);
+  });
+
+  it('accepts a correlated signaling response envelope', () => {
+    const result = ServerSignalResponseSchema.safeParse({
+      requestId: 'request-1',
+      ok: true,
+      payload: { transportId: 'transport-1' },
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it('accepts a structured signaling error response', () => {
+    const result = ServerSignalResponseSchema.safeParse({
+      requestId: 'request-1',
+      ok: false,
+      error: { code: 'forbidden', message: 'Host permission required' },
+    });
+
+    expect(result.success).toBe(true);
   });
 
   it('rejects unknown signaling request types', () => {

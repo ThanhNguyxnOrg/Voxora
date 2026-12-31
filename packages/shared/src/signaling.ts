@@ -41,3 +41,18 @@ export const ServerSignalNotificationSchema = z.discriminatedUnion('type', [
 ]);
 
 export type ServerSignalNotification = z.infer<typeof ServerSignalNotificationSchema>;
+
+export const ServerSignalResponseSchema = z.discriminatedUnion('ok', [
+  z.object({
+    requestId: requestIdSchema,
+    ok: z.literal(true),
+    payload: payloadSchema,
+  }).strict(),
+  z.object({
+    requestId: requestIdSchema,
+    ok: z.literal(false),
+    error: z.object({ code: z.string().min(1), message: z.string().min(1) }).strict(),
+  }).strict(),
+]);
+
+export type ServerSignalResponse = z.infer<typeof ServerSignalResponseSchema>;
