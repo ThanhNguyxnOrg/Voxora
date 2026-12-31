@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { Check, Copy, Mic, Video } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
 import { ControlsBar } from './ControlsBar';
 import { HostControlsDrawer } from './HostControlsDrawer';
-import { StatsDebugPanel } from './StatsDebugPanel';
+import { StatsDebugPanel, type SimulcastSelection } from './StatsDebugPanel';
 import { MEDIA_WS_URL } from '@/lib/apiClient';
 import { VoxoraMediaClient } from '@/lib/mediaClient';
 import { parseRtcStats, type PreviousByteCounters, type RoomStatsSnapshot } from '@/lib/useRoomStats';
@@ -43,6 +45,8 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [stats, setStats] = useState<RoomStatsSnapshot>(EMPTY_STATS);
   const [modeLabel, setModeLabel] = useState<'LOCAL PREVIEW' | 'SFU LIVE'>('LOCAL PREVIEW');
+  const [simulcastLayer, setSimulcastLayer] = useState<SimulcastSelection>('auto');
+  const [copiedInvite, setCopiedInvite] = useState(false);
 
   const localVideoRef = useRef<HTMLVideoElement | null>(null);
   const screenVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -211,12 +215,20 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
     }
   };
 
+  const handleCopyInvite = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      setCopiedInvite(true);
+      window.setTimeout(() => setCopiedInvite(false), 1800);
+    } catch {
+      setMediaError('Unable to copy room link automatically');
+    }
+  };
+
   return (
     <main className="flex min-h-screen flex-col bg-[#f4f2ed] text-[#141413]">
       <header className="flex items-center justify-between border-b border-[#d9d5cc] px-6 py-3.5">
-        <Link href="/" className="text-base font-semibold tracking-tight text-[#141413]">
-          Voxora
-        </Link>
+        <BrandMark />
 
         <div className="flex items-center gap-2 text-sm">
           <span className="text-[#59564e]">Room</span>
@@ -229,20 +241,35 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
           )}
         </div>
 
-        <div className="flex items-center gap-2 rounded-full border border-[#d9d5cc] bg-white px-3 py-1 text-xs font-medium text-[#141413]">
-          <span
-            className={`h-2 w-2 rounded-full ${
-              recording || broadcasting
-                ? 'bg-[#c9410e]'
-                : connectionState === 'connected'
-                  ? 'bg-[#1b6b50]'
-                  : 'bg-[#b9b4a8]'
-            }`}
-            aria-hidden="true"
-          />
-          <span className="font-mono-data">
-            {recording ? 'REC' : broadcasting ? 'LIVE' : modeLabel}
-          </span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleCopyInvite()}
+            className="hw-btn hidden min-h-8 items-center gap-1.5 rounded-full border border-[#d9d5cc] bg-white px-3 text-xs font-medium text-[#141413] hover:border-[#b9b4a8] sm:inline-flex"
+          >
+            {copiedInvite ? (
+              <Check className="h-3.5 w-3.5 text-[#1b6b50]" aria-hidden="true" />
+            ) : (
+              <Copy className="h-3.5 w-3.5 text-[#59564e]" aria-hidden="true" />
+            )}
+            <span>{copiedInvite ? 'Copied' : 'Invite'}</span>
+          </button>
+
+          <div className="flex items-center gap-2 rounded-full border border-[#d9d5cc] bg-white px-3 py-1 text-xs font-medium text-[#141413]">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                recording || broadcasting
+                  ? 'bg-[#c9410e]'
+                  : connectionState === 'connected'
+                    ? 'bg-[#1b6b50]'
+                    : 'bg-[#b9b4a8]'
+              }`}
+              aria-hidden="true"
+            />
+            <span className="font-mono-data">
+              {recording ? 'REC' : broadcasting ? 'LIVE' : modeLabel}
+            </span>
+          </div>
         </div>
       </header>
 
@@ -300,13 +327,36 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
               </div>
 
               {!cameraOn && (
-                <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-3 px-4 text-center">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d9d5cc] bg-white text-2xl font-semibold text-[#141413]">
+                <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d9d5cc] bg-white text-2xl font-semibold tracking-tight text-[#141413] shadow-[0_4px_16px_rgba(20,20,19,0.05)]">
                     Y
                   </div>
-                  <p className="text-xs text-[#59564e]">
-                    Click <strong>Camera</strong> or <strong>Mute</strong> below to test real local WebRTC media.
-                  </p>
+                  <div className="space-y-1">
+                    <p className="text-sm font-medium text-[#141413]">Your camera is off</p>
+                    <p className="text-xs text-[#59564e]">
+                      Enable local devices to preview WebRTC capture right in the browser.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleCamera()}
+                      className="hw-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#141413] px-4 text-xs font-semibold text-[#f4f2ed] hover:bg-[#2a2926]"
+                    >
+                      <Video className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Enable Camera</span>
+                    </button>
+                    {!micOn && (
+                      <button
+                        type="button"
+                        onClick={() => void handleToggleMic()}
+                        className="hw-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#d9d5cc] bg-white px-4 text-xs font-medium text-[#141413] hover:border-[#b9b4a8]"
+                      >
+                        <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Enable Mic</span>
+                      </button>
+                    )}
+                  </div>
                   {connectionState !== 'connected' && (
                     <Link
                       href="/auth"
@@ -372,6 +422,8 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
             stats={stats}
             connectionState={connectionState}
             e2eeEnabled={e2eeEnabled}
+            simulcastLayer={simulcastLayer}
+            onSelectSimulcastLayer={setSimulcastLayer}
             onClose={() => setShowStats(false)}
           />
         )}
