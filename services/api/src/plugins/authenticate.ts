@@ -1,5 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest, preHandlerHookHandler } from 'fastify';
 import { verifyAccessToken } from '../modules/auth/accessTokens.js';
+import { verifyRoomJoinToken } from '../modules/auth/roomJoinTokens.js';
 
 export interface AccessTokenClaims {
   sub: string;
@@ -25,9 +26,16 @@ export function registerAuthenticate(app: FastifyInstance, secret: string): void
       return reply.code(401).send({ error: 'Unauthorized' });
     }
 
+    const token = authorization.slice('Bearer '.length);
     try {
-      request.user = await verifyAccessToken(authorization.slice('Bearer '.length), secret);
+      request.user = await verifyAccessToken(token, secret);
     } catch {
+      try {
+        const roomJoinToken = await verifyRoomJoinToken(token, secret);
+        if (roomJoinToken.isGuest) return reply.code(403).send({ error: 'Forbidden' });
+      } catch {
+        // Invalid or non-Guest room tokens remain unauthorized for the API.
+      }
       return reply.code(401).send({ error: 'Unauthorized' });
     }
   });

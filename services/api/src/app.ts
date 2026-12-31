@@ -8,6 +8,8 @@ import { collectDefaultMetrics, Registry } from '@prometheus-io/client';
 import { AuthService } from './modules/auth/service.js';
 import { registerAuthRoutes } from './modules/auth/routes.js';
 import { registerTurnRoutes } from './modules/turn/routes.js';
+import { registerWorkspaceRoutes } from './modules/workspaces/routes.js';
+import { registerChannelRoutes } from './modules/channels/routes.js';
 import { registerAuthenticate } from './plugins/authenticate.js';
 
 export interface AppOptions {
@@ -67,6 +69,8 @@ export async function buildApp(options: AppOptions) {
       secret: options.turnSecret,
       urls: options.turnUrls,
     });
+    await registerWorkspaceRoutes(routes);
+    await registerChannelRoutes(routes);
   });
 
   app.setErrorHandler((error, request, reply) => {
