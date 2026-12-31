@@ -2,8 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Mic, Video } from 'lucide-react';
+import { Check, Copy, Mic, MicOff, Video } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { ControlsBar } from './ControlsBar';
 import { HostControlsDrawer } from './HostControlsDrawer';
 import { StatsDebugPanel, type SimulcastSelection } from './StatsDebugPanel';
@@ -36,7 +37,8 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
   const [micOn, setMicOn] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [screenSharing, setScreenSharing] = useState(false);
-  const [showStats, setShowStats] = useState(true);
+  // Clean Room default per user choice: hide technical stats behind the Stats button
+  const [showStats, setShowStats] = useState(false);
   const [showHost, setShowHost] = useState(false);
   const [locked, setLocked] = useState(false);
   const [recording, setRecording] = useState(false);
@@ -44,7 +46,6 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
   const [connectionState, setConnectionState] = useState<'connecting' | 'connected' | 'reconnecting' | 'disconnected'>('disconnected');
   const [mediaError, setMediaError] = useState<string | null>(null);
   const [stats, setStats] = useState<RoomStatsSnapshot>(EMPTY_STATS);
-  const [modeLabel, setModeLabel] = useState<'LOCAL PREVIEW' | 'SFU LIVE'>('LOCAL PREVIEW');
   const [simulcastLayer, setSimulcastLayer] = useState<SimulcastSelection>('auto');
   const [copiedInvite, setCopiedInvite] = useState(false);
 
@@ -55,7 +56,6 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
   const clientRef = useRef<VoxoraMediaClient | null>(null);
   const prevCountersRef = useRef<PreviousByteCounters | undefined>(undefined);
 
-  // Connect to mediasoup signaling automatically if a room-join token is present in URL hash
   useEffect(() => {
     const hash = window.location.hash.replace(/^#/, '');
     const params = new URLSearchParams(hash);
@@ -66,7 +66,6 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
     clientRef.current = client;
     client.onConnectionStateChange = (state) => {
       setConnectionState(state);
-      setModeLabel(state === 'connected' ? 'SFU LIVE' : 'LOCAL PREVIEW');
     };
 
     let statsTimer: number | undefined;
@@ -74,7 +73,6 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
     client
       .connect(MEDIA_WS_URL, token)
       .then(() => {
-        setModeLabel('SFU LIVE');
         statsTimer = window.setInterval(async () => {
           try {
             const reports = await client.getStats();
@@ -103,7 +101,6 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
     };
   }, []);
 
-  // Stop active browser tracks on unmount
   useEffect(() => {
     return () => {
       localStreamRef.current?.getTracks().forEach((t) => t.stop());
@@ -147,7 +144,7 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
       return true;
     } catch (err) {
       setMediaError(
-        err instanceof Error ? err.message : 'Camera/microphone permission denied or unavailable',
+        err instanceof Error ? err.message : 'Camera or microphone permission was denied',
       );
       return false;
     }
@@ -221,22 +218,27 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
       setCopiedInvite(true);
       window.setTimeout(() => setCopiedInvite(false), 1800);
     } catch {
-      setMediaError('Unable to copy room link automatically');
+      setMediaError('Unable to copy invite link automatically');
     }
   };
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#f4f2ed] text-[#141413]">
-      <header className="flex items-center justify-between border-b border-[#d9d5cc] px-6 py-3.5">
-        <BrandMark />
-
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-[#59564e]">Room</span>
-          <span className="text-[#b9b4a8]">·</span>
-          <span className="font-medium text-[#141413]">{roomId}</span>
+    <main className="flex min-h-screen flex-col bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      {/* Slim app bar */}
+      <header className="flex h-14 items-center justify-between border-b border-[var(--border-subtle)] px-5">
+        <div className="flex items-center gap-3">
+          <BrandMark />
+          <span className="text-[var(--border-strong)]" aria-hidden="true">/</span>
+          <span className="text-sm font-medium text-[var(--text-primary)]">{roomId}</span>
           {locked && (
-            <span className="ml-2 rounded-full border border-[#c9410e]/30 bg-[#c9410e]/10 px-2.5 py-0.5 text-xs font-medium text-[#c9410e]">
+            <span className="rounded-md bg-[var(--accent-warn)]/15 px-2 py-0.5 text-xs font-medium text-[var(--accent-warn)]">
               Locked
+            </span>
+          )}
+          {(recording || broadcasting) && (
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-[var(--accent-danger)]/15 px-2 py-0.5 text-xs font-medium text-[var(--accent-danger)]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--accent-danger)]" aria-hidden="true" />
+              {recording ? 'Recording' : 'Live'}
             </span>
           )}
         </div>
@@ -245,46 +247,32 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
           <button
             type="button"
             onClick={() => void handleCopyInvite()}
-            className="hw-btn hidden min-h-8 items-center gap-1.5 rounded-full border border-[#d9d5cc] bg-white px-3 text-xs font-medium text-[#141413] hover:border-[#b9b4a8] sm:inline-flex"
+            className="hw-btn inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-hover)]"
           >
             {copiedInvite ? (
-              <Check className="h-3.5 w-3.5 text-[#1b6b50]" aria-hidden="true" />
+              <Check className="h-3.5 w-3.5 text-[var(--accent-ok)]" aria-hidden="true" />
             ) : (
-              <Copy className="h-3.5 w-3.5 text-[#59564e]" aria-hidden="true" />
+              <Copy className="h-3.5 w-3.5 text-[var(--text-secondary)]" aria-hidden="true" />
             )}
             <span>{copiedInvite ? 'Copied' : 'Invite'}</span>
           </button>
-
-          <div className="flex items-center gap-2 rounded-full border border-[#d9d5cc] bg-white px-3 py-1 text-xs font-medium text-[#141413]">
-            <span
-              className={`h-2 w-2 rounded-full ${
-                recording || broadcasting
-                  ? 'bg-[#c9410e]'
-                  : connectionState === 'connected'
-                    ? 'bg-[#1b6b50]'
-                    : 'bg-[#b9b4a8]'
-              }`}
-              aria-hidden="true"
-            />
-            <span className="font-mono-data">
-              {recording ? 'REC' : broadcasting ? 'LIVE' : modeLabel}
-            </span>
-          </div>
+          <ThemeToggle />
         </div>
       </header>
 
       <div className="flex flex-1">
-        <div className="flex flex-1 flex-col justify-between p-6">
+        {/* Clean video stage */}
+        <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
           {mediaError && (
             <div
               role="alert"
-              className="mb-4 flex items-center justify-between border-l border-[#c9410e] bg-[#eceae3] px-4 py-2.5 text-xs text-[#141413]"
+              className="mb-3 flex items-center justify-between rounded-xl bg-[var(--bg-surface)] px-4 py-2.5 text-xs text-[var(--text-primary)] ring-1 ring-[var(--accent-danger)]/40"
             >
               <span>{mediaError}</span>
               <button
                 type="button"
                 onClick={() => setMediaError(null)}
-                className="ml-4 font-medium text-[#59564e] hover:text-[#141413]"
+                className="ml-4 font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
                 Dismiss
               </button>
@@ -293,14 +281,13 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
 
           <section
             aria-label="Room participants"
-            className={`grid flex-1 auto-rows-fr gap-4 ${
+            className={`grid flex-1 auto-rows-fr gap-3 ${
               screenSharing ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1'
             }`}
           >
-            {/* Local camera / avatar tile */}
             <article
-              className={`relative flex min-h-80 flex-col justify-between overflow-hidden rounded-xl border bg-[#eceae3] ${
-                micOn ? 'border-[#c9410e]' : 'border-[#d9d5cc]'
+              className={`relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-2xl border bg-[var(--bg-surface)] transition-colors ${
+                micOn ? 'border-[var(--accent-ok)]' : 'border-[var(--border-subtle)]'
               }`}
             >
               <video
@@ -311,75 +298,67 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
                 className={`absolute inset-0 h-full w-full object-cover ${cameraOn ? 'block' : 'hidden'}`}
               />
 
-              <div className="relative z-10 flex items-center justify-between p-4 text-xs">
-                <span className="rounded-md border border-[#d9d5cc] bg-white/90 px-2.5 py-1 font-medium text-[#141413]">
-                  {micOn && (
-                    <span
-                      className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-[#c9410e] align-middle"
-                      aria-hidden="true"
-                    />
-                  )}
-                  You (Local)
-                </span>
-                <span className="rounded-md border border-[#d9d5cc] bg-white/90 px-2.5 py-1 text-[#59564e]">
-                  {micOn ? 'Mic On' : 'Muted'}
-                </span>
-              </div>
-
               {!cameraOn && (
-                <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
-                  <div className="flex h-20 w-20 items-center justify-center rounded-full border border-[#d9d5cc] bg-white text-2xl font-semibold tracking-tight text-[#141413] shadow-[0_4px_16px_rgba(20,20,19,0.05)]">
+                <div className="relative z-10 flex flex-1 flex-col items-center justify-center gap-5 px-6 text-center">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--bg-elevated)] text-3xl font-semibold tracking-tight text-[var(--text-primary)] ring-1 ring-[var(--border-strong)]">
                     Y
                   </div>
-                  <div className="space-y-1">
-                    <p className="text-sm font-medium text-[#141413]">Your camera is off</p>
-                    <p className="text-xs text-[#59564e]">
-                      Enable local devices to preview WebRTC capture right in the browser.
+                  <div className="space-y-1.5">
+                    <p className="text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                      Ready to join
+                    </p>
+                    <p className="text-sm text-[var(--text-secondary)]">
+                      Turn on your camera or microphone to start calling.
                     </p>
                   </div>
-                  <div className="flex flex-wrap items-center justify-center gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-2.5">
                     <button
                       type="button"
                       onClick={() => void handleToggleCamera()}
-                      className="hw-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-[#141413] px-4 text-xs font-semibold text-[#f4f2ed] hover:bg-[#2a2926]"
+                      className="hw-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--btn-primary-bg)] px-5 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
                     >
-                      <Video className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Enable Camera</span>
+                      <Video className="h-4 w-4" aria-hidden="true" />
+                      <span>Start Video</span>
                     </button>
-                    {!micOn && (
-                      <button
-                        type="button"
-                        onClick={() => void handleToggleMic()}
-                        className="hw-btn inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-[#d9d5cc] bg-white px-4 text-xs font-medium text-[#141413] hover:border-[#b9b4a8]"
-                      >
-                        <Mic className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Enable Mic</span>
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => void handleToggleMic()}
+                      className="hw-btn inline-flex min-h-11 items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                    >
+                      {micOn ? (
+                        <Mic className="h-4 w-4 text-[var(--accent-ok)]" aria-hidden="true" />
+                      ) : (
+                        <MicOff className="h-4 w-4 text-[var(--accent-danger)]" aria-hidden="true" />
+                      )}
+                      <span>{micOn ? 'Mute' : 'Unmute'}</span>
+                    </button>
                   </div>
                   {connectionState !== 'connected' && (
                     <Link
                       href="/auth"
-                      className="text-xs font-medium text-[#c9410e] hover:underline"
+                      className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline"
                     >
-                      Sign in to connect via mediasoup SFU →
+                      Sign in for multi-person rooms
                     </Link>
                   )}
                 </div>
               )}
 
-              <div className="relative z-10 flex items-center justify-between p-4 text-xs">
-                <span className="rounded-md bg-white/85 px-2 py-0.5 text-[#59564e]">
-                  {cameraOn ? 'Live Camera · Simulcast r0/r1/r2' : 'Camera off'}
-                </span>
-                <span className="font-mono-data rounded-md bg-white/85 px-2 py-0.5 text-[#59564e]">
-                  SFU · mediasoup
+              {/* Subtle bottom-left participant name badge (Discord style) */}
+              <div className="relative z-10 flex items-center justify-between p-3.5">
+                <span className="inline-flex items-center gap-2 rounded-lg bg-black/65 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                  {micOn ? (
+                    <Mic className="h-3.5 w-3.5 text-[#22c55e]" aria-hidden="true" />
+                  ) : (
+                    <MicOff className="h-3.5 w-3.5 text-[#e5484d]" aria-hidden="true" />
+                  )}
+                  You
                 </span>
               </div>
             </article>
 
             {screenSharing && (
-              <article className="relative flex min-h-80 flex-col justify-between overflow-hidden rounded-xl border border-[#d9d5cc] bg-[#141413]">
+              <article className="relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black">
                 <video
                   ref={screenVideoRef}
                   autoPlay
@@ -387,14 +366,14 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
                   playsInline
                   className="h-full w-full object-contain"
                 />
-                <span className="absolute left-4 top-4 rounded-md bg-white/90 px-2.5 py-1 text-xs font-medium text-[#141413]">
-                  Screen Share (Local)
+                <span className="absolute left-3.5 top-3.5 rounded-lg bg-black/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
+                  Your Screen
                 </span>
               </article>
             )}
           </section>
 
-          <footer className="mt-6 flex justify-center">
+          <footer className="mt-4 flex justify-center">
             <ControlsBar
               micOn={micOn}
               cameraOn={cameraOn}
@@ -405,8 +384,14 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
               onToggleMic={() => void handleToggleMic()}
               onToggleCamera={() => void handleToggleCamera()}
               onToggleScreenShare={() => void handleToggleScreenShare()}
-              onToggleStats={() => setShowStats((v) => !v)}
-              onOpenHostControls={() => setShowHost((v) => !v)}
+              onToggleStats={() => {
+                setShowHost(false);
+                setShowStats((v) => !v);
+              }}
+              onOpenHostControls={() => {
+                setShowStats(false);
+                setShowHost((v) => !v);
+              }}
               onLeave={() => {
                 localStreamRef.current?.getTracks().forEach((t) => t.stop());
                 screenStreamRef.current?.getTracks().forEach((t) => t.stop());

@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BrandMark } from '@/components/BrandMark';
 import { HeroConsolePreview } from '@/components/HeroConsolePreview';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://voxora.local';
 
 export const metadata: Metadata = {
-  title: 'Voxora — Self-Hosted WebRTC Rooms, Workspaces & LL-HLS Broadcasts',
+  title: 'Voxora — Video Rooms, Workspaces & Livestreams',
   description:
     'Community Workspaces, invite-based Meetings with optional E2EE, and LL-HLS Broadcasts powered by a self-hosted mediasoup SFU, custom signaling, and coturn.',
   alternates: { canonical: '/' },
@@ -25,34 +26,35 @@ const jsonLd = {
 
 export default function LandingPage() {
   return (
-    <main className="min-h-screen bg-[#f4f2ed] text-[#141413]">
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="border-b border-[#d9d5cc]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+      <header className="border-b border-[var(--border-subtle)]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
           <BrandMark />
-          <nav aria-label="Primary navigation" className="flex items-center gap-6 text-sm">
-            <Link href="/docs" className="text-[#59564e] transition-colors hover:text-[#141413]">
+          <nav aria-label="Primary navigation" className="flex items-center gap-4 text-sm sm:gap-6">
+            <Link href="/docs" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
               Architecture
             </Link>
             <Link
               href="/app/workspaces/default/channels/general"
-              className="hidden text-[#59564e] transition-colors hover:text-[#141413] sm:inline"
+              className="hidden text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:inline"
             >
               Workspace
             </Link>
             <Link
               href="/auth"
-              className="hidden text-[#59564e] transition-colors hover:text-[#141413] sm:inline"
+              className="hidden text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] sm:inline"
             >
               Sign in
             </Link>
+            <ThemeToggle />
             <Link
               href="/room/demo-room"
-              className="hw-btn inline-flex min-h-10 items-center rounded-xl bg-[#141413] px-4 text-sm font-medium text-[#f4f2ed] hover:bg-[#2a2926]"
+              className="hw-btn inline-flex min-h-9 items-center rounded-lg bg-[var(--btn-primary-bg)] px-4 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
             >
               Open Room
             </Link>
@@ -60,30 +62,29 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Screen 1 — Hero + interactive console preview */}
-      <section className="mx-auto max-w-6xl px-6 pb-20 pt-12">
+      <section className="mx-auto max-w-6xl px-6 pb-20 pt-14">
         <div className="hero-enter grid items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <h1 className="max-w-2xl text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
-              Self-hosted video Rooms, Workspaces, and Broadcasts.
+            <h1 className="max-w-2xl text-4xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl">
+              Fast, self-hosted video Rooms, Workspaces, and livestreams.
             </h1>
-            <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[#59564e]">
-              Direct ownership of WebRTC signaling, SDP/ICE transports, simulcast encodings, and
-              ephemeral coturn relay credentials — separated cleanly from a Fastify control plane.
+            <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--text-secondary)]">
+              Built on a separate Fastify control plane and a mediasoup SFU with custom signaling,
+              ephemeral coturn credentials, optional E2EE, and LL-HLS egress.
             </p>
           </div>
           <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
             <Link
               href="/room/demo-room"
-              className="hw-btn inline-flex min-h-11 items-center rounded-xl bg-[#c9410e] px-5 text-sm font-semibold text-[#f4f2ed] hover:bg-[#a9350a]"
+              className="hw-btn inline-flex min-h-11 items-center rounded-xl bg-[var(--btn-primary-bg)] px-5 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
             >
               Launch a Room
             </Link>
             <Link
               href="/docs"
-              className="hw-btn inline-flex min-h-11 items-center rounded-xl border border-[#d9d5cc] bg-white px-5 text-sm font-medium text-[#141413] hover:border-[#b9b4a8]"
+              className="hw-btn inline-flex min-h-11 items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
             >
-              Read Architecture
+              Architecture
             </Link>
           </div>
         </div>
@@ -93,22 +94,18 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Screen 2 — Ruled architectural specification rows */}
-      <section className="border-t border-[#d9d5cc] bg-[#eceae3]">
+      <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
               Architecture boundaries
             </h2>
-            <Link
-              href="/docs"
-              className="text-sm font-medium text-[#c9410e] hover:underline"
-            >
-              Inspect full docs →
+            <Link href="/docs" className="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] hover:decoration-[var(--text-primary)]">
+              Read full docs
             </Link>
           </div>
 
-          <div className="mt-10 divide-y divide-[#d9d5cc] border-y border-[#d9d5cc]">
+          <div className="mt-10 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             <SpecRow
               label="Media Plane"
               meta="services/media · :4001"
@@ -133,23 +130,17 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <footer className="border-t border-[#d9d5cc] bg-[#f4f2ed]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-xs text-[#59564e]">
+      <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-xs text-[var(--text-secondary)]">
           <div className="flex items-center gap-3">
             <BrandMark />
-            <span className="text-[#b9b4a8]">·</span>
+            <span>·</span>
             <span>Self-hosted real-time engineering project.</span>
           </div>
           <div className="flex gap-6">
-            <Link href="/docs" className="hover:text-[#141413]">
-              Architecture
-            </Link>
-            <Link href="/auth" className="hover:text-[#141413]">
-              Sign in
-            </Link>
-            <Link href="/room/demo-room" className="hover:text-[#141413]">
-              Demo Room
-            </Link>
+            <Link href="/docs" className="hover:text-[var(--text-primary)]">Architecture</Link>
+            <Link href="/auth" className="hover:text-[var(--text-primary)]">Sign in</Link>
+            <Link href="/room/demo-room" className="hover:text-[var(--text-primary)]">Demo Room</Link>
           </div>
         </div>
       </footer>
@@ -161,10 +152,10 @@ function SpecRow({ label, meta, summary }: { label: string; meta: string; summar
   return (
     <div className="grid gap-3 py-6 sm:grid-cols-12 sm:items-baseline">
       <div className="sm:col-span-3">
-        <h3 className="text-sm font-semibold text-[#141413]">{label}</h3>
-        <p className="font-mono-data mt-0.5 text-[11px] text-[#59564e]">{meta}</p>
+        <h3 className="text-sm font-semibold text-[var(--text-primary)]">{label}</h3>
+        <p className="font-mono-data mt-0.5 text-[11px] text-[var(--text-secondary)]">{meta}</p>
       </div>
-      <p className="max-w-[68ch] text-sm leading-relaxed text-[#59564e] sm:col-span-9">
+      <p className="max-w-[68ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:col-span-9">
         {summary}
       </p>
     </div>

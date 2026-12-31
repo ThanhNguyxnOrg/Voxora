@@ -1,31 +1,45 @@
 # Design System — Voxora
 
-## Visual Direction: Warm Studio Hardware
+## Visual Direction: Studio Desktop (Discord × Raycast)
 
-Inspired by Braun, Teenage Engineering, and Leica physical studio consoles: calm, tactile, daylight-ready surfaces where human faces and live media take priority over UI chrome. Zero dark-mode cyan/teal glow, zero neon accents, zero nested card boxes.
+Sleek, high-contrast, real-time communication aesthetic with **both Dark (default) and Light themes**. No cheap neon/cyber teal glow, no violet/lavender gradients, no wireframe placeholders. Technical WebRTC diagnostics (`Signal Map`, RTT, jitter, packet loss, codec, simulcast) live behind the `Stats` toggle so the default calling experience stays calm and uncluttered.
 
 ## Color Tokens
 
-- **Canvas (`--bg-canvas`):** `#F4F2ED` (warm stone paper)
-- **Surface (`--bg-surface`):** `#ECEAE3` (recessed hardware panel / dock)
-- **Elevated (`--bg-elevated`):** `#FFFFFF` (active buttons, crisp input fields, focus sheets)
-- **Hairline (`--border-hairline`):** `#D9D5CC` (single 1px structural dividers)
-- **Hairline Strong (`--border-strong`):** `#B9B4A8` (interactive hover/outline borders)
-- **Ink Primary (`--text-primary`):** `#141413` (≥ 14:1 contrast on `#F4F2ED`)
-- **Ink Secondary (`--text-secondary`):** `#59564E` (≥ 6.1:1 contrast on `#F4F2ED` — WCAG AA+)
-- **Signal Accent (`--accent-signal`):** `#C9410E` (vermilion-orange for active speaker, live indicator, primary action, Leave button; dark enough for ≥ 4.5:1 white text contrast)
-- **Route Healthy (`--accent-ok`):** `#1B6B50` (deep forest green used strictly for healthy ICE/STUN route indicator)
+### Dark Mode (default, `data-theme="dark"`)
+- **Canvas (`--bg-canvas`):** `#0e0f12`
+- **Surface (`--bg-surface`):** `#15171c`
+- **Elevated (`--bg-elevated`):** `#1d2027`
+- **Control Hover (`--bg-hover`):** `#262a33`
+- **Hairline (`--border-subtle`):** `rgba(255, 255, 255, 0.08)`
+- **Hairline Strong (`--border-strong`):** `rgba(255, 255, 255, 0.16)`
+- **Text Primary (`--text-primary`):** `#f4f5f7`
+- **Text Secondary (`--text-secondary`):** `#989fab`
+- **Primary Button (`--btn-primary-bg` / `--btn-primary-fg`):** `#f4f5f7` / `#0e0f12`
+- **Accent Active / Live (`--accent-ok`):** `#22c55e` (speaking, connected, healthy ICE)
+- **Accent Warn / Relay (`--accent-warn`):** `#f59e0b` (TURN relay)
+- **Accent Danger (`--accent-danger`):** `#e5484d` (Leave, Record, muted alert)
+
+### Light Mode (`data-theme="light"`)
+- **Canvas (`--bg-canvas`):** `#f6f6f4`
+- **Surface (`--bg-surface`):** `#ecece8`
+- **Elevated (`--bg-elevated`):** `#ffffff`
+- **Control Hover (`--bg-hover`):** `#e4e4df`
+- **Hairline (`--border-subtle`):** `rgba(17, 18, 22, 0.09)`
+- **Hairline Strong (`--border-strong`):** `rgba(17, 18, 22, 0.18)`
+- **Text Primary (`--text-primary`):** `#111216`
+- **Text Secondary (`--text-secondary`):** `#5c616c`
+- **Primary Button (`--btn-primary-bg` / `--btn-primary-fg`):** `#111216` / `#ffffff`
+- **Accent Active / Live (`--accent-ok`):** `#16a34a`
+- **Accent Warn / Relay (`--accent-warn`):** `#d97706`
+- **Accent Danger (`--accent-danger`):** `#dc2626`
 
 ## Typography
+- **UI & Display (`--font-sans`):** `Instrument Sans` (`next/font/google`), tight display tracking `-0.03em`.
+- **Telemetry & IDs (`--font-mono`):** `IBM Plex Mono` (`tabular-nums`), used strictly inside `Signal Map` and real technical readouts.
 
-- **UI & Display (`--font-sans`):** `Instrument Sans` (loaded via `next/font/google`) — tight tracking `-0.025em` to `-0.03em` on headings, crisp legibility at 13–16px.
-- **Telemetry & Identifiers (`--font-mono`):** `IBM Plex Mono` (`tabular-nums`) — used strictly for real measurements (RTT, jitter, packet loss, bitrate, codec, resolution, room IDs), never as decorative costume.
-
-## Layout & Anti-Slop Rules
-
-- **No eyebrow/kicker labels above headings.** Headings carry their own weight.
-- **No nested bordered card boxes inside inspector panels.** `Signal Map` uses a single vertical hairline divider and flat ruled `dl` rows.
-- **No same-size 3-card feature templates on `/`.** The landing hero shows a real embedded Room + Signal Map stage preview directly inside the first viewport.
-- **Single elevation choice per element:** either a 1px hairline border or a subtle offset shadow — never a border under a glowing blur halo.
-- **Equal left and right content edges** (`max-w-6xl mx-auto px-6` on public pages).
-- **Target WCAG 2.2 AA:** visible 2px focus ring (`--accent-signal`), minimum 44px touch targets on interactive controls, non-color-only active/muted/speaking indicators.
+## UX & Layout Rules
+- **Clean Room default:** `Signal Map` starts **closed** on `/room/[id]`. Clicking `Stats` opens the right inspector smoothly.
+- **No engineering jargon clutter** on default calling surfaces.
+- **Both themes tested:** every color references CSS variables (`var(--bg-canvas)`, `var(--text-primary)`, etc.).
+- **WCAG 2.2 AA:** clear 2px focus ring, ≥ 44px touch targets on dock buttons, non-color-only state labels.

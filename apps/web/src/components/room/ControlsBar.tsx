@@ -44,34 +44,32 @@ export function ControlsBar({
   return (
     <nav
       aria-label="Room call controls"
-      className="flex flex-wrap items-center justify-center gap-1 rounded-2xl border border-[#d9d5cc] bg-[#eceae3] p-1.5 shadow-[0_6px_24px_rgba(20,20,19,0.06)]"
+      className="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 shadow-[var(--shadow-dock)]"
     >
       <DockButton
-        active={!micOn}
-        danger={!micOn}
         pressed={micOn}
-        label={micOn ? 'Mute' : 'Muted'}
+        danger={!micOn}
+        label={micOn ? 'Mute' : 'Unmute'}
         onClick={onToggleMic}
         icon={
           micOn ? (
-            <Mic className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            <Mic className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
           ) : (
-            <MicOff className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            <MicOff className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
           )
         }
       />
 
       <DockButton
-        active={!cameraOn}
-        danger={!cameraOn}
         pressed={cameraOn}
-        label={cameraOn ? 'Camera' : 'Cam Off'}
+        danger={!cameraOn}
+        label={cameraOn ? 'Stop Video' : 'Start Video'}
         onClick={onToggleCamera}
         icon={
           cameraOn ? (
-            <Video className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            <Video className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
           ) : (
-            <VideoOff className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            <VideoOff className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />
           )
         }
       />
@@ -79,43 +77,45 @@ export function ControlsBar({
       <DockButton
         active={screenSharing}
         pressed={screenSharing}
-        label={screenSharing ? 'Sharing' : 'Share'}
+        label={screenSharing ? 'Stop Share' : 'Share'}
         onClick={onToggleScreenShare}
-        icon={<MonitorUp className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />}
+        icon={<MonitorUp className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />}
       />
+
+      <span className="mx-1 hidden h-6 w-px bg-[var(--border-subtle)] sm:block" aria-hidden="true" />
 
       <DockButton
         active={showStats}
         pressed={showStats}
         label="Stats"
         onClick={onToggleStats}
-        icon={<Activity className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />}
+        icon={<Activity className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />}
       />
 
       {isHost && onOpenHostControls && (
         <DockButton
           label="Host"
           onClick={onOpenHostControls}
-          icon={<Shield className="h-[18px] w-[18px]" strokeWidth={1.75} aria-hidden="true" />}
+          icon={<Shield className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />}
         />
       )}
 
       {e2eeEnabled && (
         <span
-          className="flex min-h-11 items-center gap-1.5 px-3 text-xs font-medium text-[#1b6b50]"
-          title="End-to-end encryption enabled; server recording and broadcast are disabled."
+          className="inline-flex min-h-11 items-center gap-1.5 px-2.5 text-xs font-medium text-[var(--accent-ok)]"
+          title="End-to-end encryption enabled"
         >
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />
           E2EE
         </span>
       )}
 
-      <span className="mx-1 hidden h-7 w-px bg-[#d9d5cc] sm:block" aria-hidden="true" />
+      <span className="mx-1 hidden h-6 w-px bg-[var(--border-subtle)] sm:block" aria-hidden="true" />
 
       <button
         type="button"
         onClick={onLeave}
-        className="hw-btn flex min-h-11 items-center gap-1.5 rounded-xl bg-[#c9410e] px-4 text-sm font-semibold text-[#f4f2ed] hover:bg-[#a9350a]"
+        className="hw-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent-danger)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-danger-hover)]"
       >
         <PhoneOff className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
         <span>Leave</span>
@@ -140,26 +140,21 @@ function DockButton({
   onClick: () => void;
 }) {
   const tone = danger
-    ? 'bg-[#141413] text-[#f4f2ed] hover:bg-[#2a2926]'
+    ? 'bg-[var(--bg-elevated)] text-[var(--accent-danger)] hover:bg-[var(--bg-hover)]'
     : active
-      ? 'bg-white text-[#141413] border border-[#d9d5cc]'
-      : 'text-[#141413] hover:bg-white/70';
+      ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
+      : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]';
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
-      className={`hw-btn relative flex min-h-11 min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[11px] font-medium ${tone}`}
+      title={label}
+      className={`hw-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-[13px] font-medium ${tone}`}
     >
-      {active && !danger && (
-        <span
-          className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-[#c9410e]"
-          aria-hidden="true"
-        />
-      )}
       {icon}
-      <span>{label}</span>
+      <span className="hidden sm:inline">{label}</span>
     </button>
   );
 }

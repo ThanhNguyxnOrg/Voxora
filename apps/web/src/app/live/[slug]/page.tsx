@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import { BrandMark } from '@/components/BrandMark';
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { HlsPlayer } from '@/components/live/HlsPlayer';
 
 export async function generateMetadata({
@@ -38,19 +39,20 @@ export default async function LiveBroadcastPage({
   };
 
   return (
-    <main className="min-h-screen bg-[#f4f2ed] text-[#141413]">
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(videoJsonLd) }}
       />
-      <header className="border-b border-[#d9d5cc]">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <Link href="/" className="text-base font-semibold tracking-tight text-[#141413]">
-            Voxora
-          </Link>
-          <span className="font-mono-data rounded-full border border-[#d9d5cc] bg-white px-3 py-1 text-xs font-medium text-[#141413]">
-            LL-HLS
-          </span>
+      <header className="border-b border-[var(--border-subtle)]">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3.5">
+          <BrandMark />
+          <div className="flex items-center gap-3">
+            <span className="font-mono-data rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium text-[var(--text-secondary)]">
+              LL-HLS
+            </span>
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 

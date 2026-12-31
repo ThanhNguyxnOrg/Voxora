@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { BrandMark } from '@/components/BrandMark';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export const metadata: Metadata = {
   title: 'Architecture & WebRTC Internals',
@@ -10,15 +12,19 @@ export const metadata: Metadata = {
 
 export default function DocsPage() {
   return (
-    <main className="min-h-screen bg-[#f4f2ed] text-[#141413]">
-      <header className="border-b border-[#d9d5cc]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <Link href="/" className="text-base font-semibold tracking-tight text-[#141413]">
-            Voxora
-          </Link>
-          <Link href="/room/demo-room" className="text-sm font-medium text-[#c9410e] hover:underline">
-            Open Room
-          </Link>
+    <main className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <header className="border-b border-[var(--border-subtle)]">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-3.5">
+          <BrandMark />
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link
+              href="/room/demo-room"
+              className="hw-btn inline-flex min-h-9 items-center rounded-lg bg-[var(--btn-primary-bg)] px-4 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
+            >
+              Open Room
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -26,12 +32,12 @@ export default function DocsPage() {
         <h1 className="text-3xl font-semibold tracking-[-0.025em] sm:text-4xl">
           Voxora Architecture
         </h1>
-        <p className="mt-4 max-w-[68ch] text-base leading-relaxed text-[#59564e]">
+        <p className="mt-4 max-w-[68ch] text-base leading-relaxed text-[var(--text-secondary)]">
           Voxora separates control-plane state from real-time RTP media forwarding so API deploys,
           database scaling, and SFU bandwidth scale independently.
         </p>
 
-        <div className="mt-12 divide-y divide-[#d9d5cc] border-y border-[#d9d5cc]">
+        <div className="mt-12 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
           <DocRow
             title="Control Plane (services/api)"
             body="Fastify + PostgreSQL (Drizzle ORM) + Redis handles Users, refresh token rotation, Workspaces, Channels, RBAC overrides, realtime chat, S3/MinIO presigned uploads, Meeting invites, Waiting Rooms, and ephemeral HMAC-SHA1 TURN credentials."
@@ -53,8 +59,8 @@ export default function DocsPage() {
 function DocRow({ title, body }: { title: string; body: string }) {
   return (
     <section className="py-8">
-      <h2 className="text-lg font-semibold tracking-tight text-[#141413]">{title}</h2>
-      <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-[#59564e]">{body}</p>
+      <h2 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">{title}</h2>
+      <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-[var(--text-secondary)]">{body}</p>
     </section>
   );
 }

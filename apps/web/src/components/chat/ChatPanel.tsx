@@ -28,25 +28,25 @@ export function ChatPanel({ channelName }: { channelName: string }) {
     <section aria-label={`Messages in ${channelName}`} className="flex flex-1 flex-col">
       <div className="flex-1 space-y-4 overflow-y-auto p-6">
         {messages.length === 0 ? (
-          <p className="text-sm text-[#59564e]">
-            No messages yet in <strong className="font-medium text-[#141413]">#{channelName}</strong>.
+          <p className="text-sm text-[var(--text-secondary)]">
+            No messages yet in <strong className="font-medium text-[var(--text-primary)]">#{channelName}</strong>.
           </p>
         ) : (
           messages.map((m) => (
-            <article key={m.id} className="border-b border-[#d9d5cc] pb-4">
+            <article key={m.id} className="border-b border-[var(--border-subtle)] pb-4">
               <div className="flex items-baseline gap-2.5">
-                <span className="text-sm font-semibold text-[#141413]">{m.author}</span>
-                <time className="font-mono-data text-xs text-[#59564e]" dateTime={m.createdAt}>
+                <span className="text-sm font-semibold text-[var(--text-primary)]">{m.author}</span>
+                <time className="font-mono-data text-xs text-[var(--text-secondary)]" dateTime={m.createdAt}>
                   {new Date(m.createdAt).toLocaleTimeString()}
                 </time>
               </div>
-              <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-[#141413]">{m.content}</p>
+              <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-[var(--text-primary)]">{m.content}</p>
             </article>
           ))
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="border-t border-[#d9d5cc] bg-[#f4f2ed] p-4">
+      <form onSubmit={handleSubmit} className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-4">
         <div className="flex gap-2">
           <label htmlFor="chat-input" className="sr-only">
             Message #{channelName}
@@ -57,11 +57,11 @@ export function ChatPanel({ channelName }: { channelName: string }) {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder={`Message #${channelName}`}
-            className="min-h-11 flex-1 rounded-xl border border-[#d9d5cc] bg-white px-4 text-sm text-[#141413] placeholder:text-[#59564e]"
+            className="min-h-11 flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-secondary)]"
           />
           <button
             type="submit"
-            className="hw-btn min-h-11 rounded-xl bg-[#141413] px-5 text-sm font-semibold text-[#f4f2ed] hover:bg-[#2a2926]"
+            className="hw-btn min-h-11 rounded-xl bg-[var(--btn-primary-bg)] px-5 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
           >
             Send
           </button>

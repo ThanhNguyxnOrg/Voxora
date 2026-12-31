@@ -31,10 +31,14 @@ export function StatsDebugPanel({
         ? 'Direct (host)'
         : isConnected
           ? 'Connected'
-          : 'Negotiating';
+          : 'Standby';
 
   const middleNode = isRelayed ? 'coturn' : 'STUN';
-  const routeStroke = isRelayed ? '#c9410e' : isConnected ? '#1b6b50' : '#b9b4a8';
+  const routeColor = isRelayed
+    ? 'var(--accent-warn)'
+    : isConnected
+      ? 'var(--accent-ok)'
+      : 'var(--border-strong)';
 
   const rows: Array<{ label: string; value: string }> = [
     { label: 'State', value: connectionState },
@@ -69,22 +73,22 @@ export function StatsDebugPanel({
   return (
     <aside
       aria-label="WebRTC connection diagnostics"
-      className="flex w-80 shrink-0 flex-col border-l border-[#d9d5cc] bg-[#f4f2ed] px-6 py-5 text-[#141413]"
+      className="flex w-80 shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 text-[var(--text-primary)]"
     >
-      <div className="flex items-center justify-between pb-4">
-        <h2 className="text-sm font-semibold tracking-tight">Signal Map</h2>
+      <div className="flex items-center justify-between pb-3.5">
+        <h2 className="text-sm font-semibold tracking-tight">Connection Stats</h2>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close diagnostics panel"
-          className="hw-btn min-h-9 rounded-lg px-2.5 text-xs font-medium text-[#59564e] hover:bg-[#eceae3] hover:text-[#141413]"
+          aria-label="Close stats panel"
+          className="hw-btn min-h-8 rounded-lg px-2.5 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
         >
           Close
         </button>
       </div>
 
-      {/* Crisp SVG ICE route diagram */}
-      <div className="border-y border-[#d9d5cc] py-5">
+      {/* Route Diagram */}
+      <div className="border-y border-[var(--border-subtle)] py-5">
         <svg
           viewBox="0 0 260 52"
           className="w-full"
@@ -96,7 +100,7 @@ export function StatsDebugPanel({
             y1="18"
             x2="130"
             y2="18"
-            stroke={routeStroke}
+            stroke={routeColor}
             strokeWidth="1.5"
             strokeDasharray={isConnected && !isRelayed ? undefined : '4 4'}
           />
@@ -105,13 +109,13 @@ export function StatsDebugPanel({
             y1="18"
             x2="232"
             y2="18"
-            stroke={routeStroke}
+            stroke={routeColor}
             strokeWidth="1.5"
             strokeDasharray={isConnected && !isRelayed ? undefined : '4 4'}
           />
 
           {isConnected && (
-            <circle r="3" cy="18" fill={routeStroke}>
+            <circle r="3" cy="18" fill={routeColor}>
               <animate
                 attributeName="cx"
                 values="28;232"
@@ -121,17 +125,17 @@ export function StatsDebugPanel({
             </circle>
           )}
 
-          <circle cx="28" cy="18" r="4.5" fill={isConnected ? '#141413' : '#b9b4a8'} />
-          <circle cx="130" cy="18" r="4.5" fill={routeStroke} />
-          <circle cx="232" cy="18" r="4.5" fill={isConnected ? '#141413' : '#b9b4a8'} />
+          <circle cx="28" cy="18" r="4.5" fill="var(--text-primary)" />
+          <circle cx="130" cy="18" r="4.5" fill={routeColor} />
+          <circle cx="232" cy="18" r="4.5" fill="var(--text-primary)" />
 
-          <text x="28" y="42" textAnchor="middle" fontSize="11" fill="#141413" fontWeight="500">
+          <text x="28" y="42" textAnchor="middle" fontSize="11" fill="var(--text-secondary)" fontWeight="500">
             Client
           </text>
-          <text x="130" y="42" textAnchor="middle" fontSize="11" fill="#141413" fontWeight="500">
+          <text x="130" y="42" textAnchor="middle" fontSize="11" fill="var(--text-secondary)" fontWeight="500">
             {middleNode}
           </text>
-          <text x="232" y="42" textAnchor="middle" fontSize="11" fill="#141413" fontWeight="500">
+          <text x="232" y="42" textAnchor="middle" fontSize="11" fill="var(--text-secondary)" fontWeight="500">
             SFU
           </text>
         </svg>
@@ -139,10 +143,10 @@ export function StatsDebugPanel({
 
       {/* Simulcast layer selector */}
       {onSelectSimulcastLayer && (
-        <div className="border-b border-[#d9d5cc] py-3.5">
+        <div className="border-b border-[var(--border-subtle)] py-3.5">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-xs text-[#59564e]">Preferred Simulcast Layer</span>
-            <span className="font-mono-data text-[11px] text-[#59564e]">
+            <span className="text-xs text-[var(--text-secondary)]">Video Quality</span>
+            <span className="font-mono-data text-[11px] text-[var(--text-secondary)]">
               {simulcastLayer === 'auto'
                 ? 'Adaptive'
                 : simulcastLayer === 'r2'
@@ -155,7 +159,7 @@ export function StatsDebugPanel({
           <div
             role="group"
             aria-label="Preferred simulcast layer"
-            className="grid grid-cols-4 gap-1 rounded-lg border border-[#d9d5cc] bg-[#eceae3] p-0.5"
+            className="grid grid-cols-4 gap-1 rounded-lg bg-[var(--bg-canvas)] p-1"
           >
             {layerOptions.map((opt) => (
               <button
@@ -165,8 +169,8 @@ export function StatsDebugPanel({
                 aria-pressed={simulcastLayer === opt.value}
                 className={`hw-btn min-h-8 rounded-md text-xs font-medium ${
                   simulcastLayer === opt.value
-                    ? 'bg-white text-[#141413] shadow-[0_1px_2px_rgba(20,20,19,0.08)]'
-                    : 'text-[#59564e] hover:text-[#141413]'
+                    ? 'bg-[var(--bg-elevated)] text-[var(--text-primary)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 }`}
               >
                 {opt.label}
@@ -176,12 +180,12 @@ export function StatsDebugPanel({
         </div>
       )}
 
-      {/* Flat ruled telemetry ledger */}
-      <dl className="divide-y divide-[#d9d5cc] text-[13px]">
+      {/* Ruled telemetry ledger */}
+      <dl className="divide-y divide-[var(--border-subtle)] text-[13px]">
         {rows.map((row) => (
           <div key={row.label} className="flex items-baseline justify-between py-2.5">
-            <dt className="text-[#59564e]">{row.label}</dt>
-            <dd className="font-mono-data font-medium text-[#141413]">{row.value}</dd>
+            <dt className="text-[var(--text-secondary)]">{row.label}</dt>
+            <dd className="font-mono-data font-medium text-[var(--text-primary)]">{row.value}</dd>
           </div>
         ))}
       </dl>
