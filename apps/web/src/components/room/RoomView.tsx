@@ -260,9 +260,9 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
         </div>
       </header>
 
-      <div className="flex flex-1">
+      <div className="flex min-w-0 flex-1 overflow-x-hidden">
         {/* Clean video stage */}
-        <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+        <div className="flex min-w-0 flex-1 flex-col justify-between p-4 sm:p-5">
           {mediaError && (
             <div
               role="alert"
@@ -286,9 +286,15 @@ export function RoomView({ roomId, e2eeEnabled = false, isHost = true }: RoomVie
             }`}
           >
             <article
-              className={`relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-2xl border bg-[var(--bg-surface)] transition-colors ${
-                micOn ? 'border-[var(--accent-ok)]' : 'border-[var(--border-subtle)]'
-              }`}
+              className="relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-xl transition-shadow"
+              style={{
+                background: micOn
+                  ? 'radial-gradient(95% 75% at 50% 42%, rgba(34, 197, 94, 0.11), var(--bg-surface) 72%)'
+                  : 'radial-gradient(95% 75% at 50% 42%, rgba(255, 255, 255, 0.04), var(--bg-surface) 72%)',
+                boxShadow: micOn
+                  ? 'inset 0 0 0 1.5px var(--accent-ok)'
+                  : 'inset 0 0 0 1px var(--border-subtle)',
+              }}
             >
               <video
                 ref={localVideoRef}

@@ -26,7 +26,7 @@ export function HostControlsDrawer({
   return (
     <aside
       aria-label="Host moderation controls"
-      className="flex w-80 shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4 text-[var(--text-primary)]"
+      className="flex w-72 shrink-0 flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-4 text-[var(--text-primary)] lg:w-80 lg:px-5"
     >
       <div className="flex items-center justify-between pb-3.5">
         <h2 className="text-sm font-semibold tracking-tight">Host Controls</h2>

@@ -3,44 +3,50 @@
 :root,
 html[data-theme="dark"] {
   color-scheme: dark;
-  --bg-canvas: #0e0f12;
-  --bg-surface: #15171c;
-  --bg-elevated: #1d2027;
-  --bg-hover: #262a33;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #f4f5f7;
-  --text-secondary: #989fab;
-  --btn-primary-bg: #f4f5f7;
-  --btn-primary-fg: #0e0f12;
-  --btn-primary-hover: #e2e4e9;
+  --bg-canvas: #0a0b0d;
+  --bg-rail: #101216;
+  --bg-surface: #14161b;
+  --bg-elevated: #1c1f26;
+  --bg-hover: #252932;
+  --border-subtle: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --text-primary: #f3f4f6;
+  --text-secondary: #8e96a4;
+  --btn-primary-bg: #f3f4f6;
+  --btn-primary-fg: #0a0b0d;
+  --btn-primary-hover: #ffffff;
   --accent-ok: #22c55e;
   --accent-warn: #f59e0b;
-  --accent-danger: #e5484d;
-  --accent-danger-hover: #d1343a;
-  --shadow-dock: 0 12px 36px rgba(0, 0, 0, 0.52);
-  --shadow-stage: 0 24px 64px rgba(0, 0, 0, 0.45);
+  --accent-danger: #e11d48;
+  --accent-danger-hover: #be123c;
+  --dock-bg: rgba(20, 22, 27, 0.84);
+  --shadow-dock: 0 18px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-stage: 0 32px 80px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg-canvas: #f6f6f4;
-  --bg-surface: #ecece8;
-  --bg-elevated: #ffffff;
-  --bg-hover: #e4e4df;
-  --border-subtle: rgba(17, 18, 22, 0.09);
-  --border-strong: rgba(17, 18, 22, 0.18);
-  --text-primary: #111216;
-  --text-secondary: #5c616c;
-  --btn-primary-bg: #111216;
+  --bg-canvas: #f5f5f3;
+  --bg-rail: #ededeb;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f3f3f0;
+  --bg-hover: #e6e6e1;
+  --border-subtle: rgba(16, 18, 22, 0.08);
+  --border-strong: rgba(16, 18, 22, 0.16);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --text-primary: #101216;
+  --text-secondary: #5e6470;
+  --btn-primary-bg: #101216;
   --btn-primary-fg: #ffffff;
-  --btn-primary-hover: #262830;
+  --btn-primary-hover: #252830;
   --accent-ok: #16a34a;
   --accent-warn: #d97706;
-  --accent-danger: #dc2626;
-  --accent-danger-hover: #b91c1c;
-  --shadow-dock: 0 10px 30px rgba(17, 18, 22, 0.12);
-  --shadow-stage: 0 20px 56px rgba(17, 18, 22, 0.08);
+  --accent-danger: #e11d48;
+  --accent-danger-hover: #be123c;
+  --dock-bg: rgba(255, 255, 255, 0.88);
+  --shadow-dock: 0 12px 32px rgba(16, 18, 22, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --shadow-stage: 0 24px 60px rgba(16, 18, 22, 0.09);
 }
 
 @layer base {
@@ -54,9 +60,14 @@ html[data-theme="light"] {
     transition: background-color 180ms ease, color 180ms ease;
   }
 
+  button,
+  a {
+    cursor: pointer;
+  }
+
   ::selection {
-    background-color: var(--accent-ok);
-    color: #0e0f12;
+    background-color: var(--accent-danger);
+    color: #ffffff;
   }
 
   *:focus-visible {
@@ -76,20 +87,24 @@ html[data-theme="light"] {
 
 .hw-btn {
   transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 140ms ease,
-    border-color 140ms ease,
-    color 140ms ease,
-    opacity 140ms ease;
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
 }
 
 .hw-btn:active:not(:disabled) {
-  transform: scale(0.98) translateY(1px);
+  transform: scale(0.97) translateY(1px);
+}
+
+.specular-surface {
+  box-shadow: var(--specular);
 }
 
 @keyframes enter-up {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -98,11 +113,22 @@ html[data-theme="light"] {
 }
 
 .hero-enter {
-  animation: enter-up 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: enter-up 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes eq-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: eq-bar 900ms ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-enter {
+  .hero-enter,
+  .eq-bar {
     animation: none;
   }
   .hw-btn,

@@ -44,7 +44,7 @@ export function ControlsBar({
   return (
     <nav
       aria-label="Room call controls"
-      className="flex flex-wrap items-center justify-center gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 shadow-[var(--shadow-dock)]"
+      className="flex items-center justify-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--dock-bg)] p-1.5 shadow-[var(--shadow-dock)] backdrop-blur-md"
     >
       <DockButton
         pressed={micOn}
@@ -63,7 +63,7 @@ export function ControlsBar({
       <DockButton
         pressed={cameraOn}
         danger={!cameraOn}
-        label={cameraOn ? 'Stop Video' : 'Start Video'}
+        label={cameraOn ? 'Stop video' : 'Start video'}
         onClick={onToggleCamera}
         icon={
           cameraOn ? (
@@ -77,12 +77,12 @@ export function ControlsBar({
       <DockButton
         active={screenSharing}
         pressed={screenSharing}
-        label={screenSharing ? 'Stop Share' : 'Share'}
+        label={screenSharing ? 'Stop share' : 'Share'}
         onClick={onToggleScreenShare}
         icon={<MonitorUp className="h-[18px] w-[18px]" strokeWidth={1.8} aria-hidden="true" />}
       />
 
-      <span className="mx-1 hidden h-6 w-px bg-[var(--border-subtle)] sm:block" aria-hidden="true" />
+      <span className="mx-1 h-5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
 
       <DockButton
         active={showStats}
@@ -102,23 +102,24 @@ export function ControlsBar({
 
       {e2eeEnabled && (
         <span
-          className="inline-flex min-h-11 items-center gap-1.5 px-2.5 text-xs font-medium text-[var(--accent-ok)]"
+          className="inline-flex h-10 items-center gap-1 px-2 text-xs font-medium text-[var(--accent-ok)]"
           title="End-to-end encryption enabled"
         >
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-          E2EE
+          <span className="hidden md:inline">Encrypted</span>
         </span>
       )}
 
-      <span className="mx-1 hidden h-6 w-px bg-[var(--border-subtle)] sm:block" aria-hidden="true" />
+      <span className="mx-1 h-5 w-px bg-[var(--border-subtle)]" aria-hidden="true" />
 
       <button
         type="button"
         onClick={onLeave}
-        className="hw-btn inline-flex min-h-11 items-center gap-2 rounded-xl bg-[var(--accent-danger)] px-5 text-sm font-semibold text-white hover:bg-[var(--accent-danger-hover)]"
+        aria-label="Leave call"
+        className="hw-btn inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[var(--accent-danger)] px-3.5 text-[13px] font-semibold text-white hover:bg-[var(--accent-danger-hover)] lg:px-4"
       >
-        <PhoneOff className="h-4 w-4" strokeWidth={2} aria-hidden="true" />
-        <span>Leave</span>
+        <PhoneOff className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
+        <span className="hidden sm:inline">Leave</span>
       </button>
     </nav>
   );
@@ -140,21 +141,22 @@ function DockButton({
   onClick: () => void;
 }) {
   const tone = danger
-    ? 'bg-[var(--bg-elevated)] text-[var(--accent-danger)] hover:bg-[var(--bg-hover)]'
+    ? 'bg-[var(--bg-elevated)] text-[var(--accent-danger)] hover:bg-[var(--bg-hover)] specular-surface'
     : active
       ? 'bg-[var(--btn-primary-bg)] text-[var(--btn-primary-fg)]'
-      : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]';
+      : 'bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)] specular-surface';
 
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={pressed}
+      aria-label={label}
       title={label}
-      className={`hw-btn inline-flex min-h-11 items-center gap-2 rounded-xl px-3.5 text-[13px] font-medium ${tone}`}
+      className={`hw-btn inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-[13px] font-medium lg:px-3 ${tone}`}
     >
       {icon}
-      <span className="hidden sm:inline">{label}</span>
+      <span className="hidden lg:inline">{label}</span>
     </button>
   );
 }

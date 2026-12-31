@@ -7,9 +7,9 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://voxora.local';
 
 export const metadata: Metadata = {
-  title: 'Voxora — Video Rooms, Workspaces & Livestreams',
+  title: 'Voxora — Video calls, voice rooms, and livestreams',
   description:
-    'Community Workspaces, invite-based Meetings with optional E2EE, and LL-HLS Broadcasts powered by a self-hosted mediasoup SFU, custom signaling, and coturn.',
+    'Self-hosted video calls, team voice rooms, and live broadcasts built on mediasoup, custom WebSocket signaling, and coturn.',
   alternates: { canonical: '/' },
 };
 
@@ -21,7 +21,7 @@ const jsonLd = {
   operatingSystem: 'Web',
   url: siteUrl,
   description:
-    'Self-hosted WebRTC platform with mediasoup SFU, custom WebSocket signaling, TURN relay fallback, E2EE Meetings, and LL-HLS Broadcast egress.',
+    'Self-hosted WebRTC video calls, community voice rooms, and LL-HLS livestreams.',
 };
 
 export default function LandingPage() {
@@ -32,12 +32,12 @@ export default function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <header className="border-b border-[var(--border-subtle)]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+      <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
           <BrandMark />
           <nav aria-label="Primary navigation" className="flex items-center gap-4 text-sm sm:gap-6">
             <Link href="/docs" className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]">
-              Architecture
+              Docs
             </Link>
             <Link
               href="/app/workspaces/default/channels/general"
@@ -54,37 +54,37 @@ export default function LandingPage() {
             <ThemeToggle />
             <Link
               href="/room/demo-room"
-              className="hw-btn inline-flex min-h-9 items-center rounded-lg bg-[var(--btn-primary-bg)] px-4 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
+              className="hw-btn inline-flex h-9 items-center rounded-lg bg-[var(--btn-primary-bg)] px-4 text-sm font-medium text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
             >
-              Open Room
+              Start a call
             </Link>
           </nav>
         </div>
       </header>
 
       <section className="mx-auto max-w-6xl px-6 pb-20 pt-14">
-        <div className="hero-enter grid items-end gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <h1 className="max-w-2xl text-4xl font-semibold leading-[1.06] tracking-[-0.03em] sm:text-5xl">
-              Fast, self-hosted video Rooms, Workspaces, and livestreams.
+        <div className="hero-enter flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <h1 className="text-4xl font-semibold leading-[1.06] tracking-[-0.035em] sm:text-5xl">
+              Video calls, voice rooms, and livestreams you run yourself.
             </h1>
-            <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--text-secondary)]">
-              Built on a separate Fastify control plane and a mediasoup SFU with custom signaling,
-              ephemeral coturn credentials, optional E2EE, and LL-HLS egress.
+            <p className="mt-4 max-w-[58ch] text-base leading-relaxed text-[var(--text-secondary)]">
+              Voxora gives you full control over WebRTC signaling, TURN relay fallback, end-to-end
+              encryption for private meetings, and low-latency HLS broadcasts.
             </p>
           </div>
-          <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
+          <div className="flex flex-wrap gap-2.5">
             <Link
               href="/room/demo-room"
-              className="hw-btn inline-flex min-h-11 items-center rounded-xl bg-[var(--btn-primary-bg)] px-5 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
+              className="hw-btn inline-flex min-h-11 items-center rounded-lg bg-[var(--btn-primary-bg)] px-5 text-sm font-semibold text-[var(--btn-primary-fg)] hover:bg-[var(--btn-primary-hover)]"
             >
-              Launch a Room
+              Open demo room
             </Link>
             <Link
               href="/docs"
-              className="hw-btn inline-flex min-h-11 items-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+              className="hw-btn inline-flex min-h-11 items-center rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 text-sm font-medium text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
             >
-              Architecture
+              How it works
             </Link>
           </div>
         </div>
@@ -94,37 +94,28 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-surface)]">
+      <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-rail)]">
         <div className="mx-auto max-w-6xl px-6 py-20">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
-              Architecture boundaries
-            </h2>
-            <Link href="/docs" className="text-sm font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] hover:decoration-[var(--text-primary)]">
-              Read full docs
-            </Link>
-          </div>
+          <h2 className="text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">
+            Built to be inspected, not hidden behind a black box
+          </h2>
 
           <div className="mt-10 divide-y divide-[var(--border-subtle)] border-y border-[var(--border-subtle)]">
             <SpecRow
-              label="Media Plane"
-              meta="services/media · :4001"
-              summary="Direct ownership of SDP, DTLS transports, simulcast encodings, single-session-per-User eviction, 15s reconnect grace window, and Prometheus worker metrics via mediasoup and coturn."
+              label="Media engine"
+              summary="Runs mediasoup workers per CPU core with custom WebSocket signaling, simulcast quality layers, reconnect recovery, and a live stats drawer."
             />
             <SpecRow
-              label="Control Plane"
-              meta="services/api · :3001"
-              summary="Separate Fastify API with PostgreSQL (Drizzle ORM), Redis, Argon2id auth, refresh token rotation, RBAC overrides, presigned S3/MinIO uploads, and Meeting Waiting Rooms."
+              label="Accounts and chat"
+              summary="Separate Fastify API backed by PostgreSQL and Redis for workspaces, channel permissions, realtime messages, file uploads, and waiting rooms."
             />
             <SpecRow
-              label="Privacy Boundary"
-              meta="E2EE · 409 Guard"
-              summary="Private Meetings support optional AES-GCM frame encryption; server-side Recording and Broadcast routes return 409 Conflict when E2EE is enabled."
+              label="Real encryption limits"
+              summary="Turn on end-to-end encryption for a meeting and the server blocks recording and livestreaming with a 409 response."
             />
             <SpecRow
-              label="Broadcast Egress"
-              meta="FFmpeg · LL-HLS"
-              summary="Interactive Rooms stay sub-second on WebRTC while passive Viewers watch one-to-many Broadcasts via FFmpeg fMP4 LL-HLS segments on /live/[slug]."
+              label="Broadcast scaling"
+              summary="Keep interactive calls sub-second on WebRTC while sending public livestreams through FFmpeg to low-latency HLS."
             />
           </div>
         </div>
@@ -132,15 +123,11 @@ export default function LandingPage() {
 
       <footer className="border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-8 text-xs text-[var(--text-secondary)]">
-          <div className="flex items-center gap-3">
-            <BrandMark />
-            <span>·</span>
-            <span>Self-hosted real-time engineering project.</span>
-          </div>
+          <BrandMark />
           <div className="flex gap-6">
-            <Link href="/docs" className="hover:text-[var(--text-primary)]">Architecture</Link>
+            <Link href="/docs" className="hover:text-[var(--text-primary)]">Docs</Link>
             <Link href="/auth" className="hover:text-[var(--text-primary)]">Sign in</Link>
-            <Link href="/room/demo-room" className="hover:text-[var(--text-primary)]">Demo Room</Link>
+            <Link href="/room/demo-room" className="hover:text-[var(--text-primary)]">Demo room</Link>
           </div>
         </div>
       </footer>
@@ -148,13 +135,10 @@ export default function LandingPage() {
   );
 }
 
-function SpecRow({ label, meta, summary }: { label: string; meta: string; summary: string }) {
+function SpecRow({ label, summary }: { label: string; summary: string }) {
   return (
     <div className="grid gap-3 py-6 sm:grid-cols-12 sm:items-baseline">
-      <div className="sm:col-span-3">
-        <h3 className="text-sm font-semibold text-[var(--text-primary)]">{label}</h3>
-        <p className="font-mono-data mt-0.5 text-[11px] text-[var(--text-secondary)]">{meta}</p>
-      </div>
+      <h3 className="text-sm font-semibold text-[var(--text-primary)] sm:col-span-3">{label}</h3>
       <p className="max-w-[68ch] text-sm leading-relaxed text-[var(--text-secondary)] sm:col-span-9">
         {summary}
       </p>
