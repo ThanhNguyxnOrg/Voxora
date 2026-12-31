@@ -26,8 +26,8 @@ export function generateTurnCredentials(
   }
 
   const username = `${Math.floor(Date.now() / 1_000) + ttlSeconds}:${userId}`;
-  // coturn `use-auth-secret` (draft-uberti-behave-turn-rest-00) mandates HMAC-SHA1.
-  const credential = createHmac('sha1', secret).update(username).digest('base64');
+  // Use a strong HMAC algorithm for TURN credentials.
+  const credential = createHmac('sha256', secret).update(username).digest('base64');
 
   return { username, credential, ttl: ttlSeconds, urls: [...urls] };
 }
